@@ -160,7 +160,6 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
     );
   };
 
-  // Permite probar un escaneo simulado en caso de navegador desktop sin camara
   const handleSimulateQrTest = () => {
     const token = getTableQrToken(manualMesa, venueSeed);
     const verified = parseAndVerifyQrPayload(`CATARSIS:${manualMesa}:${token}`, venueSeed);
@@ -171,19 +170,19 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[#FFFDF9] dark:bg-[#171513] text-[#1A1614] dark:text-[#F7F3EC] border border-[#1A1614]/15 dark:border-white/15 p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl space-y-4">
-        <div className="w-10 h-1.5 bg-[#1A1614]/15 dark:bg-white/20 rounded-full mx-auto sm:hidden" />
+      <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] border border-[#090C15]/15 dark:border-[#4BD5EE]/25 p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl space-y-4">
+        <div className="w-10 h-1.5 bg-[#090C15]/15 dark:bg-white/20 rounded-full mx-auto sm:hidden" />
 
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#8B6225]/15 dark:bg-[#C89B54]/20 border border-[#8B6225]/30 dark:border-[#D4A85E]/40 flex items-center justify-center shrink-0">
-              <QrCode className="w-5 h-5 text-[#8B6225] dark:text-[#D4A85E]" />
+            <div className="w-9 h-9 rounded-lg bg-[#0284C7]/12 dark:bg-[#4BD5EE]/15 border border-[#0284C7]/30 dark:border-[#4BD5EE]/40 flex items-center justify-center shrink-0">
+              <QrCode className="w-5 h-5 text-[#0284C7] dark:text-[#4BD5EE]" />
             </div>
             <div>
-              <h3 className="font-display text-lg font-semibold leading-tight">
+              <h3 className="font-display text-lg font-semibold leading-tight text-[#090C15] dark:text-[#FFE81F]">
                 {initialMesa ? `Verificar Mesa ${initialMesa}` : 'Escanear QR de Mesa'}
               </h3>
-              <p className="text-xs text-[#574E45] dark:text-[#ACA395]">
+              <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7]">
                 Protección activa contra pedidos falsos en salón
               </p>
             </div>
@@ -192,21 +191,20 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="p-2 rounded-md hover:bg-[#1A1614]/5 dark:hover:bg-white/10"
+            className="p-2 rounded-md hover:bg-[#090C15]/5 dark:hover:bg-white/10"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Switch camara / codigo manual */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EFE8DA] dark:bg-white/5 border border-[#1A1614]/10 dark:border-white/10">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EAEFF7] dark:bg-[#04050A] border border-[#090C15]/10 dark:border-white/10">
           <button
             type="button"
             onClick={() => setTab('camera')}
             className={`inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
               tab === 'camera'
-                ? 'bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210]'
-                : 'text-[#574E45] dark:text-[#BFB6A7]'
+                ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A]'
+                : 'text-[#4A5568] dark:text-[#A9B4C7]'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
@@ -217,8 +215,8 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
             onClick={() => setTab('code')}
             className={`inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
               tab === 'code'
-                ? 'bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210]'
-                : 'text-[#574E45] dark:text-[#BFB6A7]'
+                ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A]'
+                : 'text-[#4A5568] dark:text-[#A9B4C7]'
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -228,7 +226,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
 
         {tab === 'camera' ? (
           <div className="space-y-3">
-            <div className="relative aspect-square max-h-[260px] w-full mx-auto rounded-2xl overflow-hidden bg-black border border-[#D4A85E]/40 flex items-center justify-center">
+            <div className="relative aspect-square max-h-[260px] w-full mx-auto rounded-2xl overflow-hidden bg-black border border-[#4BD5EE]/45 flex items-center justify-center">
               <video
                 ref={videoRef}
                 muted
@@ -237,35 +235,34 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
               />
               <canvas ref={canvasRef} className="hidden" />
 
-              {/* Mira de escaneo */}
               {cameraStatus === 'active' && !scanSuccessMesa && (
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                  <div className="w-44 h-44 rounded-2xl border-2 border-[#D4A85E] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+                  <div className="w-44 h-44 rounded-2xl border-2 border-[#4BD5EE] shadow-[0_0_0_9999px_rgba(4,5,10,0.5)]" />
                 </div>
               )}
 
               {scanSuccessMesa && (
-                <div className="absolute inset-0 bg-emerald-950/90 flex flex-col items-center justify-center gap-2 text-emerald-200">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-400" />
+                <div className="absolute inset-0 bg-[#04050A]/90 flex flex-col items-center justify-center gap-2 text-[#4BD5EE]">
+                  <CheckCircle2 className="w-10 h-10 text-[#FFE81F]" />
                   <p className="font-display text-lg font-semibold">Mesa {scanSuccessMesa} verificada</p>
                 </div>
               )}
 
               {cameraStatus === 'starting' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-white/80 bg-black/70">
-                  <Camera className="w-6 h-6 animate-pulse text-[#D4A85E]" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-white/80 bg-[#04050A]/80">
+                  <Camera className="w-6 h-6 animate-pulse text-[#4BD5EE]" />
                   <span>Activando cámara trasera...</span>
                 </div>
               )}
 
               {cameraStatus === 'error' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-[#141210] text-[#E5DEC9]">
-                  <QrCode className="w-8 h-8 text-[#D4A85E]" />
-                  <p className="text-xs leading-relaxed">{cameraError}</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-[#04050A] text-[#F8F5EE]">
+                  <QrCode className="w-8 h-8 text-[#4BD5EE]" />
+                  <p className="text-xs leading-relaxed text-[#A9B4C7]">{cameraError}</p>
                   <button
                     type="button"
                     onClick={() => setTab('code')}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#C89B54] text-[#141210]"
+                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#FFE81F] text-[#04050A]"
                   >
                     Ingresar código de 4 dígitos
                   </button>
@@ -274,12 +271,12 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
             </div>
 
             {cameraError && cameraStatus === 'active' && (
-              <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-2 rounded-lg">
+              <p className="text-xs text-amber-700 dark:text-[#FFE81F] bg-amber-50 dark:bg-[#19150A] border border-amber-200 dark:border-[#FFE81F]/35 px-3 py-2 rounded-lg">
                 {cameraError}
               </p>
             )}
 
-            <p className="text-[11px] text-center text-[#574E45] dark:text-[#ACA395]">
+            <p className="text-[11px] text-center text-[#4A5568] dark:text-[#A9B4C7]">
               Apunta la cámara al sticker QR pegado en tu mesa. El sistema valida la firma única del local.
             </p>
           </div>
@@ -287,7 +284,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
           <form onSubmit={handleManualSubmit} className="space-y-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#574E45] dark:text-[#ACA395] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7] mb-1">
                   Número de Mesa
                 </label>
                 <select
@@ -296,7 +293,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
                     setManualMesa(e.target.value);
                     setManualError(null);
                   }}
-                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#1A1614]/20 dark:border-white/15 bg-white dark:bg-[#11100E] text-[#1A1614] dark:text-white"
+                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-white"
                 >
                   {Array.from({ length: 16 }, (_, idx) => (
                     <option key={idx + 1} value={String(idx + 1)}>
@@ -306,7 +303,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#574E45] dark:text-[#ACA395] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7] mb-1">
                   Código de Mesa (4 dígitos)
                 </label>
                 <input
@@ -319,7 +316,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
                     setManualError(null);
                   }}
                   placeholder="Ej. 4821"
-                  className="w-full px-3 py-2.5 text-sm font-mono tracking-widest rounded-lg border border-[#1A1614]/20 dark:border-white/15 bg-white dark:bg-[#11100E] text-[#1A1614] dark:text-white"
+                  className="w-full px-3 py-2.5 text-sm font-mono tracking-widest rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-[#FFE81F]"
                   autoFocus
                 />
               </div>
@@ -331,8 +328,8 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
               </p>
             )}
 
-            <div className="flex items-start gap-2 text-[11px] text-[#574E45] dark:text-[#ACA395] bg-[#F7F3EC] dark:bg-white/5 p-3 rounded-xl border border-[#1A1614]/10 dark:border-white/10">
-              <ShieldCheck className="w-4 h-4 text-[#8B6225] dark:text-[#D4A85E] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 text-[11px] text-[#4A5568] dark:text-[#A9B4C7] bg-[#F4F6FA] dark:bg-[#04050A] p-3 rounded-xl border border-[#090C15]/10 dark:border-white/10">
+              <ShieldCheck className="w-4 h-4 text-[#0284C7] dark:text-[#4BD5EE] shrink-0 mt-0.5" />
               <span>
                 El código está impreso debajo del QR de la mesa y también lo gestiona el mozo en{' '}
                 <strong>Panel Root · QR y Seguridad</strong>.
@@ -341,7 +338,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[44px] py-2.5 rounded-lg text-xs font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] hover:opacity-95"
+              className="w-full min-h-[44px] py-2.5 rounded-lg text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] hover:opacity-95"
             >
               Verificar y entrar a Mesa {manualMesa}
             </button>
@@ -349,7 +346,7 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
             <button
               type="button"
               onClick={handleSimulateQrTest}
-              className="w-full py-1.5 text-[11px] font-medium text-[#8B6225] dark:text-[#D4A85E] hover:underline"
+              className="w-full py-1.5 text-[11px] font-medium text-[#0284C7] dark:text-[#4BD5EE] hover:underline"
             >
               (Solo demo sin cámara) Simular escaneo QR válido para Mesa {manualMesa}
             </button>

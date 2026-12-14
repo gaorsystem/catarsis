@@ -781,10 +781,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F7F3EC] dark:bg-[#0E0D0C] text-[#1A1614] dark:text-[#F7F3EC] flex flex-col transition-colors duration-200 pb-16 md:pb-0">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F4F6FA] dark:bg-[#04050A] text-[#090C15] dark:text-[#F8F5EE] flex flex-col transition-colors duration-200 pb-16 md:pb-0">
       {/* Barra superior exclusiva solo cuando un perfil autenticado esta probando la carta */}
       {activeProfile && (
-        <div className="bg-[#11100F] text-[#E6DCCB] px-4 sm:px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+        <div className="bg-[#090C15] text-[#F8F5EE] px-4 sm:px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-[#4BD5EE]/20">
           <span className="truncate">
             Sesión: {activeProfile.nombre} ({activeProfile.rol.toUpperCase()})
           </span>
@@ -792,7 +792,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowStaffDashboard(true)}
-              className="font-semibold text-[#D4A85E] hover:underline whitespace-nowrap shrink-0"
+              className="font-semibold text-[#FFE81F] hover:underline whitespace-nowrap shrink-0"
             >
               Volver a mi Panel
             </button>
@@ -808,31 +808,31 @@ export default function App() {
       )}
 
       {/* Top Bar Contract: compacto en movil (48px) para respetar limite de sticky chrome */}
-      <header className="sticky top-0 z-30 h-12 sm:h-auto bg-[#FFFDF9]/95 dark:bg-[#141210]/95 backdrop-blur-md text-[#1A1614] dark:text-[#F7F3EC] border-b border-[#1A1614]/10 dark:border-white/10 px-4 sm:px-6 sm:py-3.5 flex items-center transition-colors duration-200">
+      <header className="sticky top-0 z-30 h-12 sm:h-auto bg-white/95 dark:bg-[#090C15]/95 backdrop-blur-md text-[#090C15] dark:text-[#F8F5EE] border-b border-[#090C15]/10 dark:border-[#4BD5EE]/15 px-4 sm:px-6 sm:py-3.5 flex items-center transition-colors duration-200">
         <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3 sm:gap-8">
           <button
             type="button"
             onClick={handleSecretLogoClick}
-            className="flex items-center gap-2 font-display text-xl sm:text-2xl font-semibold tracking-wide text-[#1A1614] dark:text-[#F7F3EC] whitespace-nowrap shrink-0 focus:outline-none select-none min-h-[40px]"
+            className="flex items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-[0.12em] text-[#090C15] dark:text-[#FFE81F] whitespace-nowrap shrink-0 focus:outline-none select-none min-h-[40px]"
           >
-            <GalacticHelmetIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B6225] dark:text-[#D4A85E]" />
+            <GalacticHelmetIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#9A7400] dark:text-[#FFE81F]" />
             <span>Catarsis</span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#574E45] dark:text-[#E5DEC9]">
-            <a href="#pastas" className="hover:text-[#8B6225] dark:hover:text-[#D4A85E] transition-colors whitespace-nowrap shrink-0">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A5568] dark:text-[#D1D9E6]">
+            <a href="#pastas" className="hover:text-[#0284C7] dark:hover:text-[#FFE81F] transition-colors whitespace-nowrap shrink-0">
               Pastas
             </a>
-            <a href="#tragos" className="hover:text-[#8B6225] dark:hover:text-[#D4A85E] transition-colors whitespace-nowrap shrink-0">
+            <a href="#tragos" className="hover:text-[#0284C7] dark:hover:text-[#FFE81F] transition-colors whitespace-nowrap shrink-0">
               Tragos
             </a>
-            <a href="#ambiente" className="hover:text-[#8B6225] dark:hover:text-[#D4A85E] transition-colors whitespace-nowrap shrink-0">
+            <a href="#ambiente" className="hover:text-[#0284C7] dark:hover:text-[#FFE81F] transition-colors whitespace-nowrap shrink-0">
               Ambiente
             </a>
             <button
               type="button"
               onClick={() => setHasSelectedMode(false)}
-              className="hover:text-[#8B6225] dark:hover:text-[#D4A85E] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0284C7] dark:hover:text-[#4BD5EE] transition-colors whitespace-nowrap shrink-0"
             >
               {servicioTipo === 'mesa' ? `Mesa ${mesaNumero}` : 'Delivery'}
             </button>
@@ -844,14 +844,14 @@ export default function App() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md border border-[#1A1614]/15 dark:border-white/15 bg-white dark:bg-white/5 text-[#1A1614] dark:text-[#F7F3EC] hover:bg-[#EFE8DA] dark:hover:bg-white/10 transition-colors"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md border border-[#090C15]/15 dark:border-white/15 bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] hover:bg-[#EAEFF7] dark:hover:bg-[#151C2F] transition-colors"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#D4A85E]" /> : <Moon className="w-4 h-4 text-[#8B6225]" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FFE81F]" /> : <Moon className="w-4 h-4 text-[#0284C7]" />}
             </button>
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-1.5 text-xs font-semibold tracking-wide bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors whitespace-nowrap shrink-0 tabular-nums"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-1.5 text-xs font-semibold tracking-wide bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity whitespace-nowrap shrink-0 tabular-nums"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Ver Pedido ({cartTotalCount})</span>
@@ -861,29 +861,29 @@ export default function App() {
         </div>
       </header>
 
-      {/* Hero Editorial Visual (soporta Claro y Oscuro) */}
+      {/* Hero Editorial Visual (coordinado con Intro Star Wars: #04050A, #FFE81F, #4BD5EE) */}
       <section
         id="inicio"
-        className="relative bg-[#EFE8DA] dark:bg-[#141210] text-[#1A1614] dark:text-[#F7F3EC] overflow-hidden border-b border-[#1A1614]/10 dark:border-white/10 transition-colors duration-200"
+        className="relative bg-[#EAEFF7] dark:bg-[#090C15] text-[#090C15] dark:text-[#F8F5EE] overflow-hidden border-b border-[#090C15]/10 dark:border-[#4BD5EE]/15 transition-colors duration-200"
       >
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
           <div className="lg:col-span-6 space-y-4 sm:space-y-6 z-10">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs uppercase tracking-[0.18em] text-[#8B6225] dark:text-[#D4A85E] font-semibold">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs uppercase tracking-[0.18em] text-[#0284C7] dark:text-[#4BD5EE] font-semibold">
               <span>{servicioTipo === 'mesa' ? `En Salón · Mesa ${mesaNumero}` : 'Pedido Delivery'}</span>
               <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => setHasSelectedMode(false)}
-                className="underline underline-offset-4 hover:text-[#1A1614] dark:hover:text-[#F7F3EC] min-h-[32px]"
+                className="underline underline-offset-4 hover:text-[#090C15] dark:hover:text-[#FFE81F] min-h-[32px]"
               >
                 Cambiar
               </button>
             </div>
 
-            <h1 className="font-display text-[clamp(2rem,8vw,3.25rem)] font-semibold leading-[1.08] tracking-tight [text-wrap:balance]">
+            <h1 className="font-display text-[clamp(2rem,8vw,3.25rem)] font-semibold leading-[1.08] tracking-tight text-[#090C15] dark:text-[#FFE81F] [text-wrap:balance]">
               El sabor que siempre se antoja
             </h1>
-            <p className="text-sm sm:text-base text-[#574E45] dark:text-[#D7CFC0] leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#D1D9E6] leading-relaxed max-w-xl">
               {servicioTipo === 'mesa'
                 ? `Estás ordenando para la Mesa ${mesaNumero}. Elige tus pastas artesanales y tragos de autor; tu pedido llega al instante a cocina y barra.`
                 : 'Estás ordenando por Delivery. Elige tus pastas y cocteles favoritos y al confirmar ingresa tu nombre, teléfono y dirección de entrega.'}
@@ -892,13 +892,13 @@ export default function App() {
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <a
                 href="#pastas"
-                className="min-h-[44px] px-5 py-3 text-sm font-semibold text-center bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-3 text-sm font-semibold text-center bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity whitespace-nowrap"
               >
                 Explorar Festival de Pastas
               </a>
               <a
                 href="#tragos"
-                className="min-h-[44px] px-5 py-3 text-sm font-medium text-center border border-[#1A1614]/25 dark:border-white/25 rounded-md hover:bg-[#1A1614]/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-5 py-3 text-sm font-medium text-center border border-[#090C15]/25 dark:border-[#4BD5EE]/40 text-[#090C15] dark:text-[#4BD5EE] rounded-md hover:bg-[#090C15]/5 dark:hover:bg-[#4BD5EE]/10 transition-colors whitespace-nowrap"
               >
                 Ver Carta de Tragos
               </a>
@@ -906,17 +906,19 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] lg:aspect-[16/11] rounded-xl overflow-hidden border border-[#1A1614]/15 dark:border-white/15 shadow-2xl bg-[#1F1B18]">
+            <div className="relative aspect-[4/3] lg:aspect-[16/11] rounded-xl overflow-hidden border border-[#090C15]/15 dark:border-[#4BD5EE]/25 shadow-2xl bg-[#090C15]">
               <img
                 src={HERO_IMAGE}
                 alt="Mesa servida en Catarsis Resto Bar con pasta artesanal y cocteles"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex items-end p-6">
-                <div className="text-sm text-[#F7F3EC]">
-                  <p className="font-display text-xl font-semibold">Festival de Pastas & Coctelería</p>
-                  <p className="text-xs text-[#D7CFC0] mt-1">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#04050A]/85 via-[#04050A]/20 to-transparent flex items-end p-6">
+                <div className="text-sm text-[#F8F5EE]">
+                  <p className="font-display text-xl font-semibold text-[#FFE81F]">
+                    Festival de Pastas & Coctelería
+                  </p>
+                  <p className="text-xs text-[#4BD5EE] mt-1">
                     {servicioTipo === 'mesa' ? `Atención directa a Mesa ${mesaNumero}` : 'Despacho rápido a domicilio'}
                   </p>
                 </div>
@@ -927,18 +929,18 @@ export default function App() {
       </section>
 
       {/* Seccion 1: Festival de Pastas */}
-      <section id="pastas" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#F7F3EC] dark:bg-[#0E0D0C] transition-colors duration-200">
+      <section id="pastas" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#F4F6FA] dark:bg-[#04050A] transition-colors duration-200">
         <div className="max-w-6xl mx-auto space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1A1614]/15 dark:border-white/10 pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#090C15]/12 dark:border-[#4BD5EE]/15 pb-6">
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#8B6225] dark:text-[#D4A85E] font-semibold">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#0284C7] dark:text-[#4BD5EE] font-semibold">
                 Cocina Artesanal
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#090C15] dark:text-[#FFE81F]">
                 Festival de Pastas
               </h2>
             </div>
-            <p className="text-sm text-[#574E45] dark:text-[#BFB6A7] max-w-md">
+            <p className="text-sm text-[#4A5568] dark:text-[#A9B4C7] max-w-md">
               Elige tu pasta favorita — Espagueti, Fettuccini o Penne — combínala con cualquiera de nuestras salsas y
               suma tu proteína preferida.
             </p>
@@ -948,9 +950,9 @@ export default function App() {
             {PASTA_SALSAS.map((salsa) => (
               <article
                 key={salsa.id}
-                className="group bg-[#FFFDF9] dark:bg-[#171513] border border-[#1A1614]/10 dark:border-white/10 rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="group bg-white dark:bg-[#0E1320] border border-[#090C15]/10 dark:border-white/10 hover:dark:border-[#4BD5EE]/35 rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="aspect-[4/3] bg-[#EAE3D5] dark:bg-[#221F1C] overflow-hidden relative">
+                <div className="aspect-[4/3] bg-[#EAEFF7] dark:bg-[#090C15] overflow-hidden relative">
                   {salsa.imagen ? (
                     <img
                       src={salsa.imagen}
@@ -959,12 +961,12 @@ export default function App() {
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-[#574E45] dark:text-[#BFB6A7] bg-[#EFE8DA] dark:bg-[#1E1B18]">
-                      <UtensilsCrossed className="w-10 h-10 text-[#8B6225] dark:text-[#D4A85E] mb-2" strokeWidth={1.5} />
-                      <span className="font-display text-lg font-semibold text-[#1A1614] dark:text-[#F7F3EC]">
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-[#4A5568] dark:text-[#A9B4C7] bg-[#EAEFF7] dark:bg-[#090C15]">
+                      <UtensilsCrossed className="w-10 h-10 text-[#9A7400] dark:text-[#FFE81F] mb-2" strokeWidth={1.5} />
+                      <span className="font-display text-lg font-semibold text-[#090C15] dark:text-[#F8F5EE]">
                         Salsa Boloñesa
                       </span>
-                      <span className="text-xs text-[#6B6156] dark:text-[#ACA395] mt-0.5">
+                      <span className="text-xs text-[#64748B] dark:text-[#8E9BB0] mt-0.5">
                         Receta italiana lenta
                       </span>
                     </div>
@@ -975,11 +977,11 @@ export default function App() {
                   <div className="space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-display text-lg font-semibold">{salsa.nombre}</h3>
-                      <span className="text-sm font-semibold text-[#8B6225] dark:text-[#D4A85E] tabular-nums shrink-0">
+                      <span className="text-sm font-semibold text-[#9A7400] dark:text-[#FFE81F] tabular-nums shrink-0">
                         S/ {salsa.precio}
                       </span>
                     </div>
-                    <p className="text-xs text-[#574E45] dark:text-[#BFB6A7] leading-relaxed">
+                    <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7] leading-relaxed">
                       {salsa.descripcion}
                     </p>
                   </div>
@@ -987,7 +989,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openPastaCustomizer(salsa)}
-                    className="w-full py-2.5 px-4 text-xs font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors"
+                    className="w-full py-2.5 px-4 text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity"
                   >
                     Personalizar y Agregar
                   </button>
@@ -996,11 +998,11 @@ export default function App() {
             ))}
           </div>
 
-          <div className="bg-[#EFE8DA] dark:bg-[#171513] border border-[#1A1614]/10 dark:border-white/10 rounded-xl p-6">
+          <div className="bg-[#EAEFF7] dark:bg-[#0E1320] border border-[#090C15]/10 dark:border-[#4BD5EE]/20 rounded-xl p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h3 className="font-display text-xl font-semibold">Proteínas Adicionales</h3>
-                <p className="text-xs text-[#574E45] dark:text-[#BFB6A7] mt-0.5">
+                <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7] mt-0.5">
                   Disponibles al personalizar cualquier plato de pasta.
                 </p>
               </div>
@@ -1008,7 +1010,7 @@ export default function App() {
                 {PROTEINAS_ADICIONALES.filter((p) => p.precioExtra > 0).map((prot) => (
                   <div key={prot.id} className="flex items-center gap-2">
                     <span className="font-medium">{prot.nombre}</span>
-                    <span className="text-[#8B6225] dark:text-[#D4A85E] font-semibold tabular-nums">
+                    <span className="text-[#9A7400] dark:text-[#FFE81F] font-semibold tabular-nums">
                       +S/ {prot.precioExtra}
                     </span>
                   </div>
@@ -1022,19 +1024,19 @@ export default function App() {
       {/* Seccion 2: Carta de Tragos */}
       <section
         id="tragos"
-        className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#EFE8DA] dark:bg-[#141210] text-[#1A1614] dark:text-[#F7F3EC] transition-colors duration-200"
+        className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#EAEFF7] dark:bg-[#090C15] text-[#090C15] dark:text-[#F8F5EE] transition-colors duration-200"
       >
         <div className="max-w-6xl mx-auto space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1A1614]/15 dark:border-white/15 pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#090C15]/12 dark:border-[#4BD5EE]/15 pb-6">
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#8B6225] dark:text-[#D4A85E] font-semibold">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#0284C7] dark:text-[#4BD5EE] font-semibold">
                 Barra & Coctelería
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#090C15] dark:text-[#FFE81F]">
                 Buenos Tragos, Mejores Momentos
               </h2>
             </div>
-            <p className="text-sm text-[#574E45] dark:text-[#D7CFC0] max-w-md">
+            <p className="text-sm text-[#4A5568] dark:text-[#D1D9E6] max-w-md">
               Clásicos peruanos, spritz refrescantes y cocteles signature preparados al instante en nuestra barra.
             </p>
           </div>
@@ -1043,9 +1045,9 @@ export default function App() {
             {TRAGOS_DESTACADOS.map((trago) => (
               <article
                 key={trago.id}
-                className="bg-[#FFFDF9] dark:bg-[#1D1A17] border border-[#1A1614]/10 dark:border-white/10 rounded-xl overflow-hidden flex flex-col"
+                className="bg-white dark:bg-[#0E1320] border border-[#090C15]/10 dark:border-white/10 hover:dark:border-[#4BD5EE]/35 rounded-xl overflow-hidden flex flex-col transition-colors"
               >
-                <div className="aspect-[4/3] bg-[#EAE3D5] dark:bg-[#26221E] overflow-hidden">
+                <div className="aspect-[4/3] bg-[#EAEFF7] dark:bg-[#04050A] overflow-hidden">
                   {trago.imagen ? (
                     <img
                       src={trago.imagen}
@@ -1055,7 +1057,7 @@ export default function App() {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Wine className="w-10 h-10 text-[#D4A85E]" />
+                      <Wine className="w-10 h-10 text-[#4BD5EE]" />
                     </div>
                   )}
                 </div>
@@ -1063,11 +1065,11 @@ export default function App() {
                   <div className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-display text-xl font-semibold">{trago.nombre}</h3>
-                      <span className="text-sm font-semibold text-[#8B6225] dark:text-[#D4A85E] tabular-nums">
+                      <span className="text-sm font-semibold text-[#9A7400] dark:text-[#FFE81F] tabular-nums">
                         S/ {trago.precio}
                       </span>
                     </div>
-                    <p className="text-xs text-[#574E45] dark:text-[#D7CFC0] leading-relaxed">
+                    <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7] leading-relaxed">
                       {trago.descripcion}
                     </p>
                   </div>
@@ -1075,7 +1077,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleAddTrago(trago)}
-                    className="w-full py-2.5 px-4 text-xs font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors inline-flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Agregar a mi pedido
@@ -1085,26 +1087,26 @@ export default function App() {
             ))}
           </div>
 
-          <div className="bg-[#FFFDF9] dark:bg-[#1A1715] border border-[#1A1614]/10 dark:border-white/10 rounded-xl p-6 md:p-8">
+          <div className="bg-white dark:bg-[#0E1320] border border-[#090C15]/10 dark:border-white/10 rounded-xl p-6 md:p-8">
             <h3 className="font-display text-2xl font-semibold mb-6">Carta Completa de Barra</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3">
               {TRAGOS_CARTA.map((trago) => (
                 <div
                   key={trago.id}
-                  className="flex items-center justify-between gap-4 py-2.5 border-b border-[#1A1614]/10 dark:border-white/10"
+                  className="flex items-center justify-between gap-4 py-2.5 border-b border-[#090C15]/10 dark:border-white/10"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{trago.nombre}</p>
-                    <p className="text-xs text-[#6B6156] dark:text-[#ACA395] truncate">{trago.descripcion}</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#8E9BB0] truncate">{trago.descripcion}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-sm font-semibold text-[#8B6225] dark:text-[#D4A85E] tabular-nums">
+                    <span className="text-sm font-semibold text-[#9A7400] dark:text-[#FFE81F] tabular-nums">
                       S/ {trago.precio}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleAddTrago(trago)}
-                      className="px-2.5 py-1 text-xs font-medium bg-[#EFE8DA] dark:bg-white/10 hover:bg-[#1A1614] hover:text-[#F7F3EC] dark:hover:bg-[#C89B54] dark:hover:text-[#141210] rounded transition-colors whitespace-nowrap"
+                      className="px-2.5 py-1 text-xs font-medium bg-[#EAEFF7] dark:bg-white/10 hover:bg-[#090C15] hover:text-[#FFE81F] dark:hover:bg-[#FFE81F] dark:hover:text-[#04050A] rounded transition-colors whitespace-nowrap"
                     >
                       + Agregar
                     </button>
@@ -1117,9 +1119,9 @@ export default function App() {
       </section>
 
       {/* Seccion 3: Ambiente Catarsis */}
-      <section id="ambiente" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#F7F3EC] dark:bg-[#0E0D0C] transition-colors duration-200">
+      <section id="ambiente" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#F4F6FA] dark:bg-[#04050A] transition-colors duration-200">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 rounded-xl overflow-hidden border border-[#1A1614]/10 dark:border-white/10 bg-[#141210] min-h-[320px]">
+          <div className="lg:col-span-6 rounded-xl overflow-hidden border border-[#090C15]/10 dark:border-[#4BD5EE]/20 bg-[#090C15] min-h-[320px]">
             <img
               src={CATARSIS_NIGHT_IMAGE}
               alt="Noche de cocteles en Catarsis Resto Bar"
@@ -1128,13 +1130,13 @@ export default function App() {
             />
           </div>
           <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#8B6225] dark:text-[#D4A85E] font-semibold">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#0284C7] dark:text-[#4BD5EE] font-semibold">
               La Experiencia Catarsis
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold [text-wrap:balance]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#090C15] dark:text-[#FFE81F] [text-wrap:balance]">
               La vida es mejor con pasta y buenos tragos
             </h2>
-            <p className="text-sm text-[#574E45] dark:text-[#BFB6A7] leading-relaxed">
+            <p className="text-sm text-[#4A5568] dark:text-[#A9B4C7] leading-relaxed">
               Disfruta nuestras noches temáticas, pastas frescas y coctelería de la casa. Tu pedido entra al instante
               a cocina y caja para atenderte sin demoras.
             </p>
@@ -1142,7 +1144,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="px-5 py-2.5 text-sm font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity"
               >
                 Confirmar mi pedido ({cartTotalCount})
               </button>
@@ -1152,10 +1154,12 @@ export default function App() {
       </section>
 
       {/* Footer limpio 100% publico: CERO botones administrativos visibles */}
-      <footer className="bg-[#141210] text-[#ACA395] border-t border-white/10 px-6 py-8">
+      <footer className="bg-[#04050A] text-[#A9B4C7] border-t border-[#4BD5EE]/15 px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-3">
-            <span className="font-display text-base font-semibold text-[#F7F3EC]">Catarsis Resto · Bar</span>
+            <span className="font-display text-base font-bold tracking-wider text-[#FFE81F]">
+              CATARSIS RESTO · BAR
+            </span>
             <span aria-hidden="true">·</span>
             <span>Pastas & Coctelería</span>
           </div>
@@ -1167,19 +1171,21 @@ export default function App() {
 
       {/* Modal Personalizar Pasta (Bottom Sheet en movil, Dialog centrado en escritorio) */}
       {customizingPasta && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-0 sm:px-4">
-          <div className="w-full sm:max-w-lg bg-[#FFFDF9] dark:bg-[#171513] text-[#1A1614] dark:text-[#F7F3EC] rounded-t-3xl sm:rounded-xl border border-[#1A1614]/15 dark:border-white/15 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
-            <div className="w-10 h-1.5 bg-[#1A1614]/15 dark:bg-white/20 rounded-full mx-auto mt-3 sm:hidden" />
-            <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#1A1614]/10 dark:border-white/10">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:px-4">
+          <div className="w-full sm:max-w-lg bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] rounded-t-3xl sm:rounded-xl border border-[#090C15]/15 dark:border-[#4BD5EE]/25 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
+            <div className="w-10 h-1.5 bg-[#090C15]/15 dark:bg-white/20 rounded-full mx-auto mt-3 sm:hidden" />
+            <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#090C15]/10 dark:border-white/10">
               <div>
-                <h3 className="font-display text-xl font-semibold">{customizingPasta.nombre}</h3>
-                <p className="text-xs text-[#574E45] dark:text-[#BFB6A7]">Base S/ {customizingPasta.precio}</p>
+                <h3 className="font-display text-xl font-semibold text-[#090C15] dark:text-[#FFE81F]">
+                  {customizingPasta.nombre}
+                </h3>
+                <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7]">Base S/ {customizingPasta.precio}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setCustomizingPasta(null)}
                 aria-label="Cerrar"
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md hover:bg-[#1A1614]/5 dark:hover:bg-white/10"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md hover:bg-[#090C15]/5 dark:hover:bg-white/10"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1187,7 +1193,7 @@ export default function App() {
 
             <div className="p-5 sm:p-6 space-y-5 max-h-[68dvh] overflow-y-auto">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#574E45] dark:text-[#BFB6A7] mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5568] dark:text-[#A9B4C7] mb-2">
                   1. Elige tu tipo de pasta
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1198,8 +1204,8 @@ export default function App() {
                       onClick={() => setSelectedPastaType(type)}
                       className={`py-2 px-3 text-xs font-semibold rounded-md border transition-colors ${
                         selectedPastaType === type
-                          ? 'bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] border-[#1A1614] dark:border-[#C89B54]'
-                          : 'bg-white dark:bg-white/5 text-[#1A1614] dark:text-[#F7F3EC] border-[#1A1614]/20 dark:border-white/15 hover:bg-[#EFE8DA] dark:hover:bg-white/10'
+                          ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] border-[#090C15] dark:border-[#FFE81F]'
+                          : 'bg-white dark:bg-[#04050A] text-[#090C15] dark:text-[#F8F5EE] border-[#090C15]/20 dark:border-white/15 hover:bg-[#EAEFF7] dark:hover:bg-white/10'
                       }`}
                     >
                       {type}
@@ -1209,7 +1215,7 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#574E45] dark:text-[#BFB6A7] mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5568] dark:text-[#A9B4C7] mb-2">
                   2. Proteína adicional (opcional)
                 </label>
                 <div className="space-y-1.5">
@@ -1218,8 +1224,8 @@ export default function App() {
                       key={prot.id}
                       className={`flex items-center justify-between px-3 py-2 rounded-md border text-xs cursor-pointer transition-colors ${
                         selectedProteinaId === prot.id
-                          ? 'bg-[#EFE8DA] dark:bg-[#C89B54]/20 border-[#8B6225] dark:border-[#D4A85E]'
-                          : 'bg-white dark:bg-white/5 border-[#1A1614]/15 dark:border-white/15 hover:bg-[#F7F3EC] dark:hover:bg-white/10'
+                          ? 'bg-[#EAEFF7] dark:bg-[#4BD5EE]/15 border-[#0284C7] dark:border-[#4BD5EE]'
+                          : 'bg-white dark:bg-[#04050A] border-[#090C15]/15 dark:border-white/15 hover:bg-[#F4F6FA] dark:hover:bg-white/10'
                       }`}
                     >
                       <span className="flex items-center gap-2 font-medium">
@@ -1228,11 +1234,11 @@ export default function App() {
                           name="proteina"
                           checked={selectedProteinaId === prot.id}
                           onChange={() => setSelectedProteinaId(prot.id)}
-                          className="accent-[#1A1614] dark:accent-[#D4A85E]"
+                          className="accent-[#090C15] dark:accent-[#FFE81F]"
                         />
                         {prot.nombre}
                       </span>
-                      <span className="font-semibold text-[#8B6225] dark:text-[#D4A85E] tabular-nums">
+                      <span className="font-semibold text-[#9A7400] dark:text-[#FFE81F] tabular-nums">
                         {prot.precioExtra === 0 ? 'Incluido' : `+S/ ${prot.precioExtra}`}
                       </span>
                     </label>
@@ -1241,7 +1247,7 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#574E45] dark:text-[#BFB6A7] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5568] dark:text-[#A9B4C7] mb-1.5">
                   3. Observaciones para cocina
                 </label>
                 <input
@@ -1249,12 +1255,12 @@ export default function App() {
                   value={pastaObs}
                   onChange={(e) => setPastaObs(e.target.value)}
                   placeholder="Ej: Poco ají, queso parmesano aparte..."
-                  className="w-full px-3 py-2.5 text-base sm:text-sm bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md focus:outline-none focus:border-[#1A1614] dark:focus:border-[#D4A85E]"
+                  className="w-full px-3 py-2.5 text-base sm:text-sm bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md focus:outline-none focus:border-[#0284C7] dark:focus:border-[#4BD5EE]"
                 />
               </div>
             </div>
 
-            <div className="px-5 sm:px-6 py-4 bg-[#EFE8DA] dark:bg-[#1E1B18] border-t border-[#1A1614]/10 dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="px-5 sm:px-6 py-4 bg-[#EAEFF7] dark:bg-[#090C15] border-t border-[#090C15]/10 dark:border-white/10 flex items-center justify-between gap-3">
               <div className="text-sm font-semibold tabular-nums">
                 Total: S/{' '}
                 {customizingPasta.precio +
@@ -1263,7 +1269,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleConfirmPasta}
-                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E]"
+                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95"
               >
                 Agregar al pedido
               </button>
@@ -1274,12 +1280,12 @@ export default function App() {
 
       {/* Drawer lateral: Mi Pedido */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/65">
-          <div className="w-full max-w-md bg-[#FFFDF9] dark:bg-[#171513] text-[#1A1614] dark:text-[#F7F3EC] h-[100dvh] flex flex-col shadow-2xl border-l border-[#1A1614]/10 dark:border-white/10">
-            <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#1A1614]/10 dark:border-white/10 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/75">
+          <div className="w-full max-w-md bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] h-[100dvh] flex flex-col shadow-2xl border-l border-[#090C15]/10 dark:border-[#4BD5EE]/20">
+            <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#090C15]/10 dark:border-white/10 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-semibold">Tu Pedido</h2>
-                <p className="text-xs text-[#574E45] dark:text-[#BFB6A7]">
+                <h2 className="font-display text-xl font-semibold text-[#090C15] dark:text-[#FFE81F]">Tu Pedido</h2>
+                <p className="text-xs text-[#4A5568] dark:text-[#4BD5EE]">
                   {servicioTipo === 'mesa' ? `Mesa ${mesaNumero} · En Salón` : 'Modalidad Delivery'}
                 </p>
               </div>
@@ -1287,7 +1293,7 @@ export default function App() {
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Cerrar pedido"
-                className="p-1.5 rounded-md hover:bg-[#1A1614]/5 dark:hover:bg-white/10"
+                className="p-1.5 rounded-md hover:bg-[#090C15]/5 dark:hover:bg-white/10"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1295,14 +1301,14 @@ export default function App() {
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6">
               <div className="space-y-3">
-                <div className="flex items-center gap-1.5 p-1 bg-[#EFE8DA] dark:bg-white/5 rounded-md">
+                <div className="flex items-center gap-1.5 p-1 bg-[#EAEFF7] dark:bg-[#04050A] rounded-md">
                   <button
                     type="button"
                     onClick={() => setServicioTipo('mesa')}
                     className={`flex-1 min-h-[40px] py-1.5 text-xs font-semibold rounded transition-colors ${
                       servicioTipo === 'mesa'
-                        ? 'bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210]'
-                        : 'text-[#574E45] dark:text-[#BFB6A7]'
+                        ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A]'
+                        : 'text-[#4A5568] dark:text-[#A9B4C7]'
                     }`}
                   >
                     Mesa en Salón
@@ -1312,8 +1318,8 @@ export default function App() {
                     onClick={() => setServicioTipo('delivery')}
                     className={`flex-1 min-h-[40px] py-1.5 text-xs font-semibold rounded transition-colors ${
                       servicioTipo === 'delivery'
-                        ? 'bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210]'
-                        : 'text-[#574E45] dark:text-[#BFB6A7]'
+                        ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A]'
+                        : 'text-[#4A5568] dark:text-[#A9B4C7]'
                     }`}
                   >
                     Delivery
@@ -1322,11 +1328,11 @@ export default function App() {
 
                 {servicioTipo === 'mesa' ? (
                   <div className="flex items-center justify-between text-sm">
-                    <label className="text-[#574E45] dark:text-[#BFB6A7]">Mesa seleccionada</label>
+                    <label className="text-[#4A5568] dark:text-[#A9B4C7]">Mesa seleccionada</label>
                     <select
                       value={mesaNumero}
                       onChange={(e) => setMesaNumero(e.target.value)}
-                      className="min-h-[40px] px-3 py-1.5 bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md text-base sm:text-sm font-medium"
+                      className="min-h-[40px] px-3 py-1.5 bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md text-base sm:text-sm font-medium"
                     >
                       {Array.from({ length: 16 }, (_, idx) => String(idx + 1)).map((n) => (
                         <option key={n} value={n}>
@@ -1343,21 +1349,21 @@ export default function App() {
                       placeholder="Nombre completo *"
                       value={datosEntrega.nombre}
                       onChange={(e) => setDatosEntrega((p) => ({ ...p, nombre: e.target.value }))}
-                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                     />
                     <input
                       type="tel"
                       placeholder="Teléfono / WhatsApp *"
                       value={datosEntrega.telefono}
                       onChange={(e) => setDatosEntrega((p) => ({ ...p, telefono: e.target.value }))}
-                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                     />
                     <input
                       type="text"
                       placeholder="Dirección de entrega *"
                       value={datosEntrega.direccion}
                       onChange={(e) => setDatosEntrega((p) => ({ ...p, direccion: e.target.value }))}
-                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
@@ -1365,12 +1371,12 @@ export default function App() {
                         placeholder="Referencia"
                         value={datosEntrega.referencia}
                         onChange={(e) => setDatosEntrega((p) => ({ ...p, referencia: e.target.value }))}
-                        className="min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                        className="min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                       />
                       <select
                         value={datosEntrega.metodo_pago}
                         onChange={(e) => setDatosEntrega((p) => ({ ...p, metodo_pago: e.target.value }))}
-                        className="min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                        className="min-h-[44px] px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                       >
                         <option value="Yape / Plin">Yape / Plin</option>
                         <option value="Tarjeta POS">Tarjeta POS</option>
@@ -1382,29 +1388,29 @@ export default function App() {
               </div>
 
               {cartItems.length === 0 ? (
-                <div className="py-10 text-center border border-dashed border-[#1A1614]/20 dark:border-white/15 rounded-lg">
-                  <p className="text-sm font-medium text-[#574E45] dark:text-[#BFB6A7]">Tu pedido está vacío</p>
-                  <p className="text-xs text-[#7D7368] dark:text-[#8E8578] mt-1">
+                <div className="py-10 text-center border border-dashed border-[#090C15]/20 dark:border-white/15 rounded-lg">
+                  <p className="text-sm font-medium text-[#4A5568] dark:text-[#A9B4C7]">Tu pedido está vacío</p>
+                  <p className="text-xs text-[#64748B] dark:text-[#8E9BB0] mt-1">
                     Agrega pastas o tragos desde la carta para comenzar.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#1A1614]/10 dark:divide-white/10 border-t border-b border-[#1A1614]/10 dark:border-white/10">
+                <div className="divide-y divide-[#090C15]/10 dark:divide-white/10 border-t border-b border-[#090C15]/10 dark:border-white/10">
                   {cartItems.map((item) => (
                     <div key={item.id} className="py-3.5 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold">{item.nombre}</p>
                         {item.opciones.length > 0 && (
-                          <p className="text-xs text-[#574E45] dark:text-[#BFB6A7] mt-0.5">
+                          <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7] mt-0.5">
                             {item.opciones.map((o) => `${o.grupo}: ${o.valor}`).join(' · ')}
                           </p>
                         )}
                         {item.observaciones && (
-                          <p className="text-xs text-[#8B6225] dark:text-[#D4A85E] mt-0.5">
+                          <p className="text-xs text-[#9A7400] dark:text-[#FFE81F] mt-0.5">
                             Obs: {item.observaciones}
                           </p>
                         )}
-                        <p className="text-xs font-semibold mt-1 tabular-nums">
+                        <p className="text-xs font-semibold mt-1 tabular-nums text-[#090C15] dark:text-[#FFE81F]">
                           S/ {(item.precioUnitario * item.cantidad).toFixed(2)}
                         </p>
                       </div>
@@ -1414,7 +1420,7 @@ export default function App() {
                           type="button"
                           onClick={() => updateCartQty(item.id, -1)}
                           aria-label="Reducir cantidad"
-                          className="w-7 h-7 flex items-center justify-center border border-[#1A1614]/20 dark:border-white/15 rounded hover:bg-[#EFE8DA] dark:hover:bg-white/10"
+                          className="w-7 h-7 flex items-center justify-center border border-[#090C15]/20 dark:border-white/15 rounded hover:bg-[#EAEFF7] dark:hover:bg-white/10"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -1425,7 +1431,7 @@ export default function App() {
                           type="button"
                           onClick={() => updateCartQty(item.id, 1)}
                           aria-label="Aumentar cantidad"
-                          className="w-7 h-7 flex items-center justify-center border border-[#1A1614]/20 dark:border-white/15 rounded hover:bg-[#EFE8DA] dark:hover:bg-white/10"
+                          className="w-7 h-7 flex items-center justify-center border border-[#090C15]/20 dark:border-white/15 rounded hover:bg-[#EAEFF7] dark:hover:bg-white/10"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -1433,7 +1439,7 @@ export default function App() {
                           type="button"
                           onClick={() => removeCartItem(item.id)}
                           aria-label="Quitar producto"
-                          className="p-1.5 text-[#7D7368] hover:text-red-500"
+                          className="p-1.5 text-[#64748B] hover:text-red-500"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1444,7 +1450,7 @@ export default function App() {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#574E45] dark:text-[#BFB6A7] mb-1">
+                <label className="block text-xs font-medium text-[#4A5568] dark:text-[#A9B4C7] mb-1">
                   Indicaciones generales (opcional)
                 </label>
                 <textarea
@@ -1452,7 +1458,7 @@ export default function App() {
                   value={observacionesPedido}
                   onChange={(e) => setObservacionesPedido(e.target.value)}
                   placeholder="Ej: Traer bebidas primero, cubiertos extra..."
-                  className="w-full px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#0E0D0C] border border-[#1A1614]/20 dark:border-white/15 rounded-md"
+                  className="w-full px-3 py-2 text-base sm:text-xs bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md"
                 />
               </div>
 
@@ -1463,15 +1469,17 @@ export default function App() {
               )}
             </div>
 
-            <div className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#EFE8DA] dark:bg-[#1E1B18] border-t border-[#1A1614]/10 dark:border-white/10 space-y-3">
+            <div className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#EAEFF7] dark:bg-[#090C15] border-t border-[#090C15]/10 dark:border-white/10 space-y-3">
               <div className="flex items-center justify-between text-base font-semibold">
                 <span>Total a pagar</span>
-                <span className="tabular-nums">S/ {cartSubtotal.toFixed(2)}</span>
+                <span className="tabular-nums text-[#090C15] dark:text-[#FFE81F]">
+                  S/ {cartSubtotal.toFixed(2)}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={handleConfirmCustomerOrder}
-                className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E] transition-colors"
+                className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity"
               >
                 Confirmar Pedido
               </button>
@@ -1482,44 +1490,46 @@ export default function App() {
 
       {/* Modal de EXITO al confirmar pedido */}
       {successOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4">
-          <div className="w-full max-w-md bg-[#FFFDF9] dark:bg-[#171513] text-[#1A1614] dark:text-[#F7F3EC] rounded-2xl border border-[#1A1614]/15 dark:border-white/15 shadow-2xl p-7 text-center space-y-5">
-            <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] rounded-2xl border border-[#090C15]/15 dark:border-[#4BD5EE]/30 shadow-2xl p-7 text-center space-y-5">
+            <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-[#4BD5EE]/15 text-emerald-700 dark:text-[#4BD5EE] flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs uppercase tracking-[0.2em] text-emerald-800 dark:text-emerald-400 font-semibold">
+              <p className="text-xs uppercase tracking-[0.2em] text-emerald-800 dark:text-[#4BD5EE] font-semibold">
                 ¡Pedido Enviado con Éxito!
               </p>
-              <h2 className="font-display text-3xl font-semibold tabular-nums">
+              <h2 className="font-display text-3xl font-semibold tabular-nums text-[#090C15] dark:text-[#FFE81F]">
                 Pedido #{successOrder.numero_pedido}
               </h2>
-              <p className="text-sm text-[#574E45] dark:text-[#BFB6A7]">
+              <p className="text-sm text-[#4A5568] dark:text-[#A9B4C7]">
                 {successOrder.tipo === 'delivery'
                   ? `Tu orden de Delivery para ${successOrder.datos_entrega.nombre} fue enviada a Cocina y Caja.`
                   : `Tu pedido para Mesa ${successOrder.mesa_numero} ya fue enviado a Cocina, Barra y Caja.`}
               </p>
             </div>
 
-            <div className="bg-[#EFE8DA] dark:bg-white/5 rounded-xl p-4 text-left text-xs space-y-1.5">
+            <div className="bg-[#EAEFF7] dark:bg-[#04050A] rounded-xl p-4 text-left text-xs space-y-1.5">
               <div className="flex justify-between font-semibold">
                 <span>{successOrder.tipo === 'delivery' ? 'DELIVERY' : `MESA ${successOrder.mesa_numero}`}</span>
-                <span className="tabular-nums">S/ {successOrder.total.toFixed(2)}</span>
+                <span className="tabular-nums text-[#9A7400] dark:text-[#FFE81F]">
+                  S/ {successOrder.total.toFixed(2)}
+                </span>
               </div>
               {successOrder.tipo === 'delivery' && (
-                <p className="text-[#574E45] dark:text-[#BFB6A7]">
+                <p className="text-[#4A5568] dark:text-[#A9B4C7]">
                   {successOrder.datos_entrega.direccion} · {successOrder.datos_entrega.telefono}
                 </p>
               )}
-              <p className="text-[#574E45] dark:text-[#BFB6A7]">{successOrder.items.length} ítem(s) en preparación</p>
+              <p className="text-[#4A5568] dark:text-[#A9B4C7]">{successOrder.items.length} ítem(s) en preparación</p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setSuccessOrder(null)}
-                className="flex-1 py-2.5 px-4 text-xs font-semibold bg-[#1A1614] dark:bg-[#C89B54] text-[#F7F3EC] dark:text-[#141210] rounded-md hover:bg-[#312A25] dark:hover:bg-[#D4A85E]"
+                className="flex-1 py-2.5 px-4 text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95"
               >
                 Seguir en la Carta
               </button>
@@ -1529,7 +1539,7 @@ export default function App() {
                   setSuccessOrder(null);
                   setHasSelectedMode(false);
                 }}
-                className="flex-1 py-2.5 px-4 text-xs font-medium border border-[#1A1614]/20 dark:border-white/15 rounded-md hover:bg-[#EFE8DA] dark:hover:bg-white/10"
+                className="flex-1 py-2.5 px-4 text-xs font-medium border border-[#090C15]/20 dark:border-white/15 rounded-md hover:bg-[#EAEFF7] dark:hover:bg-white/10"
               >
                 Volver al Inicio
               </button>
@@ -1541,18 +1551,18 @@ export default function App() {
       {/* Barra de navegacion movil (Thumb Zone <= 52px + safe area) */}
       <nav
         aria-label="Navegación rápida móvil"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-[52px] pb-[env(safe-area-inset-bottom)] bg-[#FFFDF9]/95 dark:bg-[#141210]/95 backdrop-blur-md border-t border-[#1A1614]/10 dark:border-white/10 grid grid-cols-4 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-[52px] pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#090C15]/95 backdrop-blur-md border-t border-[#090C15]/10 dark:border-[#4BD5EE]/20 grid grid-cols-4 items-center"
       >
         <a
           href="#pastas"
-          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#574E45] dark:text-[#D7CFC0] hover:text-[#8B6225] dark:hover:text-[#D4A85E]"
+          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#4A5568] dark:text-[#D1D9E6] hover:text-[#0284C7] dark:hover:text-[#FFE81F]"
         >
           <UtensilsCrossed className="w-4 h-4 mb-0.5" />
           <span>Pastas</span>
         </a>
         <a
           href="#tragos"
-          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#574E45] dark:text-[#D7CFC0] hover:text-[#8B6225] dark:hover:text-[#D4A85E]"
+          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#4A5568] dark:text-[#D1D9E6] hover:text-[#0284C7] dark:hover:text-[#FFE81F]"
         >
           <Wine className="w-4 h-4 mb-0.5" />
           <span>Tragos</span>
@@ -1560,7 +1570,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setHasSelectedMode(false)}
-          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#574E45] dark:text-[#D7CFC0] hover:text-[#8B6225] dark:hover:text-[#D4A85E]"
+          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium text-[#4A5568] dark:text-[#D1D9E6] hover:text-[#0284C7] dark:hover:text-[#4BD5EE]"
         >
           <Compass className="w-4 h-4 mb-0.5" />
           <span className="truncate max-w-[74px]">
@@ -1570,7 +1580,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-semibold text-[#8B6225] dark:text-[#D4A85E] tabular-nums"
+          className="flex flex-col items-center justify-center min-h-[44px] text-[10px] font-semibold text-[#0284C7] dark:text-[#FFE81F] tabular-nums"
         >
           <ShoppingBag className="w-4 h-4 mb-0.5" />
           <span>Pedido ({cartTotalCount})</span>
@@ -1579,7 +1589,7 @@ export default function App() {
 
       {/* Toast sutil al agregar platos/tragos */}
       {toastMsg && (
-        <div className="fixed bottom-16 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-40 bg-[#141210] text-[#F7F3EC] px-4 py-2.5 rounded-lg shadow-lg border border-white/15 text-xs font-medium text-center sm:text-left">
+        <div className="fixed bottom-16 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-40 bg-[#090C15] text-[#FFE81F] px-4 py-2.5 rounded-lg shadow-lg border border-[#4BD5EE]/35 text-xs font-medium text-center sm:text-left">
           {toastMsg}
         </div>
       )}

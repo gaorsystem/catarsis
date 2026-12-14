@@ -74,11 +74,11 @@ export const RootLoginModal: React.FC<RootLoginModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 p-0 sm:px-4">
-      <div className="w-full sm:max-w-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
-        <div className="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-3 sm:hidden" />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full sm:max-w-sm bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] rounded-t-3xl sm:rounded-2xl border border-[#090C15]/15 dark:border-[#4BD5EE]/25 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        <div className="w-10 h-1.5 bg-[#090C15]/15 dark:bg-white/20 rounded-full mx-auto mt-3 sm:hidden" />
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#090C15]/10 dark:border-white/10">
           <div className="flex items-center gap-2.5">
-            <Lock className="w-4 h-4 text-slate-700 dark:text-slate-300" />
+            <Lock className="w-4 h-4 text-[#0284C7] dark:text-[#4BD5EE]" />
             <h2 className="text-sm font-semibold">Control de Acceso</h2>
           </div>
           <button
@@ -89,7 +89,7 @@ export const RootLoginModal: React.FC<RootLoginModalProps> = ({
               onClose();
             }}
             aria-label="Cerrar"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-white/10"
           >
             <X className="w-4 h-4" />
           </button>
@@ -97,7 +97,7 @@ export const RootLoginModal: React.FC<RootLoginModalProps> = ({
 
         <div className="p-5 sm:p-6 space-y-5 sm:space-y-6">
           <div className="text-center space-y-2">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#4A5568] dark:text-[#A9B4C7]">
               Ingresa tu PIN de 4 dígitos asignado por Root
             </p>
 
@@ -110,8 +110,8 @@ export const RootLoginModal: React.FC<RootLoginModalProps> = ({
                     key={idx}
                     className={`w-4 h-4 rounded-full border-2 transition-all ${
                       filled
-                        ? 'bg-slate-900 dark:bg-[#D4A85E] border-slate-900 dark:border-[#D4A85E] scale-110'
-                        : 'border-slate-300 dark:border-slate-700 bg-transparent'
+                        ? 'bg-[#090C15] dark:bg-[#FFE81F] border-[#090C15] dark:border-[#FFE81F] scale-110'
+                        : 'border-[#090C15]/25 dark:border-[#4BD5EE]/40 bg-transparent'
                     }`}
                   />
                 );

@@ -133,13 +133,13 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
   const tabClass = (tab: PanelTab) =>
     `px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
       activeTab === tab
-        ? 'bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950'
-        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+        ? 'bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A]'
+        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
     }`;
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
-      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3 sm:py-4">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#F4F6FA] dark:bg-[#04050A] text-[#090C15] dark:text-[#F8F5EE] flex flex-col transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+      <header className="bg-white dark:bg-[#090C15] border-b border-slate-200 dark:border-[#4BD5EE]/15 px-4 sm:px-6 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3 sm:py-4">
         <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-3 sm:gap-6">
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap min-w-0 max-w-full">
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">

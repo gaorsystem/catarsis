@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'Catarsis',
           description:
             'Festival de Pastas artesanales, tragos de autor y pedidos en mesa o delivery.',
-          theme_color: '#141210',
-          background_color: '#050507',
+          theme_color: '#04050A',
+          background_color: '#04050A',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
