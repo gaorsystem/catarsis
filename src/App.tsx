@@ -36,6 +36,16 @@ import {
   TRAGOS_DESTACADOS,
   TragoItem,
 } from './ticketEngine';
+import {
+  checkOrderSubmissionCooldown,
+  loadSalonSecurityConfig,
+  markOrderSubmittedTimestamp,
+  parseAndVerifyQrPayload,
+  rotateSalonSeed,
+  SalonSecurityConfig,
+  sanitizeAndRecalculateOrderItems,
+  saveSalonSecurityConfig,
+} from './utils/tableSecurity';
 
 const HERO_IMAGE = '/src/assets/images/hero_catarsis_bistro_1797275062383.jpg';
 const CATARSIS_NIGHT_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-12_at_10.59.55_AM_f3ad85bd.jpeg';
@@ -71,6 +81,10 @@ export default function App() {
 
   // Flujo principal: Intro cinematografica + selector Salon/Delivery -> Carta visual
   const [hasSelectedMode, setHasSelectedMode] = useState(false);
+  const [securityConfig, setSecurityConfig] = useState<SalonSecurityConfig>(() =>
+    loadSalonSecurityConfig()
+  );
+  const [qrErrorBanner, setQrErrorBanner] = useState<string | null>(null);
   const [introPhotoSrc, setIntroPhotoSrc] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_INTRO_PHOTO_KEY);
@@ -250,6 +264,30 @@ export default function App() {
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
   }, []);
+
+  // Verifica automaticamente si el cliente entro escaneando un QR de mesa (?mesa=X&token=...)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('mesa')) return;
+
+    const check = parseAndVerifyQrPayload(window.location.href, securityConfig.venueSeed);
+    if (check.valid && check.mesaNumero) {
+      setServicioTipo('mesa');
+      setMesaNumero(check.mesaNumero);
+      setHasSelectedMode(true);
+      setQrErrorBanner(null);
+      showToast(`Mesa ${check.mesaNumero} verificada por código QR`);
+    } else if (check.reason) {
+      setQrErrorBanner(check.reason);
+    }
+
+    try {
+      window.history.replaceState({}, '', window.location.pathname);
+    } catch {
+      // ignore
+    }
+  }, [securityConfig.venueSeed, showToast]);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -455,11 +493,28 @@ export default function App() {
       return;
     }
 
+    // Antispam: evita duplicados o rafagas de pedidos falsos desde un mismo movil (el personal staff no tiene cooldown)
+    if (!activeProfile) {
+      const cooldown = checkOrderSubmissionCooldown(securityConfig.cooldownSeconds);
+      if (!cooldown.allowed) {
+        setCheckoutError(
+          `Por seguridad antispam, espera ${cooldown.waitSeconds}s antes de enviar otro pedido.`
+        );
+        return;
+      }
+    }
+
     if (servicioTipo === 'delivery') {
       if (!datosEntrega.nombre.trim() || !datosEntrega.telefono.trim() || !datosEntrega.direccion.trim()) {
         setCheckoutError('Para Delivery es obligatorio ingresar tu nombre, teléfono y dirección de entrega.');
         return;
       }
+    }
+
+    const { items: verifiedItems, total: verifiedTotal } = sanitizeAndRecalculateOrderItems(cartItems);
+    if (verifiedItems.length === 0) {
+      setCheckoutError('Los ítems del pedido no son válidos.');
+      return;
     }
 
     setCheckoutError(null);
@@ -477,12 +532,16 @@ export default function App() {
       impreso_en: null,
       created_at: new Date().toISOString(),
       datos_entrega: { ...datosEntrega },
-      items: cartItems.map((i) => ({ ...i })),
-      total: cartSubtotal,
+      items: verifiedItems,
+      total: verifiedTotal,
       estadoCocina: 'pendiente',
       estadoMozo: 'esperando',
       estadoCaja: 'pendiente',
     };
+
+    if (!activeProfile) {
+      markOrderSubmittedTimestamp();
+    }
 
     setAllOrders((prev) => [pedido, ...prev]);
 
@@ -660,6 +719,16 @@ export default function App() {
             setAllOrders(createSampleDemoOrders());
             showToast('Pedidos de ejemplo cargados en Cocina, Mozo y Caja.');
           }}
+          securityConfig={securityConfig}
+          onUpdateSecurityConfig={(next) => {
+            saveSalonSecurityConfig(next);
+            setSecurityConfig(next);
+          }}
+          onRotateSecuritySeed={() => {
+            const rotated = rotateSalonSeed(securityConfig);
+            setSecurityConfig(rotated);
+            showToast('Códigos QR y pines de mesa rotados.');
+          }}
           onBackToStorefront={() => setShowStaffDashboard(false)}
           onLogout={() => {
             setActiveProfile(null);
@@ -680,13 +749,18 @@ export default function App() {
           onToggleTheme={toggleTheme}
           introPhotoSrc={introPhotoSrc}
           showIntroInitially={true}
+          securityConfig={securityConfig}
+          qrErrorBanner={qrErrorBanner}
+          onDismissQrError={() => setQrErrorBanner(null)}
           onSelectSalonTable={(mesa) => {
             setServicioTipo('mesa');
             setMesaNumero(mesa);
+            setQrErrorBanner(null);
             setHasSelectedMode(true);
           }}
           onSelectDelivery={() => {
             setServicioTipo('delivery');
+            setQrErrorBanner(null);
             setHasSelectedMode(true);
           }}
           onLogoClick={handleSecretLogoClick}

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LogOut, Moon, RefreshCw, Sun, Wifi, WifiOff } from 'lucide-react';
 import { SimPedido, SimQueuedJob, StaffProfile, StaffRole } from '../ticketEngine';
+import { SalonSecurityConfig } from '../utils/tableSecurity';
 import { EnvConfigPanel } from './EnvConfigPanel';
 import {
   CajaPanel,
@@ -8,6 +9,7 @@ import {
   MozoPanel,
   RootProfilesPanel,
 } from './KitchenCashierPanels';
+import { RootTableSecurityPanel } from './RootTableSecurityPanel';
 import { ThermalTicketView } from './ThermalTicketView';
 import { WindowsPm2Guide } from './WindowsPm2Guide';
 
@@ -49,11 +51,23 @@ interface RootDashboardProps {
   ) => void;
   onReopenOrder: (orderId: string) => void;
   onLoadSampleOrders?: () => void;
+  securityConfig: SalonSecurityConfig;
+  onUpdateSecurityConfig: (next: SalonSecurityConfig) => void;
+  onRotateSecuritySeed: () => void;
   onBackToStorefront: () => void;
   onLogout: () => void;
 }
 
-type PanelTab = 'cocina' | 'mozo' | 'caja' | 'perfiles' | 'tickets' | 'cola' | 'env' | 'guia';
+type PanelTab =
+  | 'cocina'
+  | 'mozo'
+  | 'caja'
+  | 'seguridad'
+  | 'perfiles'
+  | 'tickets'
+  | 'cola'
+  | 'env'
+  | 'guia';
 
 export const RootDashboard: React.FC<RootDashboardProps> = ({
   profile,
@@ -83,6 +97,9 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
   onCheckoutOrder,
   onReopenOrder,
   onLoadSampleOrders,
+  securityConfig,
+  onUpdateSecurityConfig,
+  onRotateSecuritySeed,
   onBackToStorefront,
   onLogout,
 }) => {
@@ -146,6 +163,9 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
               )}
               {role === 'root' && (
                 <>
+                  <button type="button" onClick={() => setActiveTab('seguridad')} className={tabClass('seguridad')}>
+                    QR y Seguridad
+                  </button>
                   <button type="button" onClick={() => setActiveTab('perfiles')} className={tabClass('perfiles')}>
                     Perfiles y PINs ({profiles.length})
                   </button>
@@ -272,6 +292,14 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
             onReopenOrder={onReopenOrder}
             onReprintTicket={onReprintTicket}
             onLoadSampleOrders={onLoadSampleOrders}
+          />
+        )}
+
+        {role === 'root' && activeTab === 'seguridad' && (
+          <RootTableSecurityPanel
+            config={securityConfig}
+            onUpdateConfig={onUpdateSecurityConfig}
+            onRotateSeed={onRotateSecuritySeed}
           />
         )}
 

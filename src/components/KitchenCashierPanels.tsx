@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Banknote,
   CheckCircle2,
+  Clock,
   CreditCard,
   MapPin,
   Phone,
@@ -12,8 +13,8 @@ import {
   Smartphone,
   Trash2,
   Truck,
-  User,
   UserPlus,
+  Users,
   Utensils,
 } from 'lucide-react';
 import { SimPedido, StaffProfile, StaffRole } from '../ticketEngine';
@@ -191,149 +192,515 @@ interface MozoPanelProps {
   onTakeOrderForTable: (mesaNumero: string) => void;
 }
 
+interface MesaMeta {
+  numero: string;
+  zona: 'Salón Principal' | 'Zona Cantina' | 'Terraza';
+  capacidad: 4 | 6;
+}
+
+const SALON_MESAS: MesaMeta[] = Array.from({ length: 16 }, (_, idx) => ({
+  numero: String(idx + 1),
+  zona: idx < 6 ? 'Salón Principal' : idx < 12 ? 'Zona Cantina' : 'Terraza',
+  capacidad: idx % 3 === 0 ? 6 : 4,
+}));
+
+function formatElapsedMinutes(isoDate: string): string {
+  const diffMin = Math.max(1, Math.round((Date.now() - new Date(isoDate).getTime()) / 60_000));
+  return diffMin < 60 ? `${diffMin} min` : `${Math.floor(diffMin / 60)}h ${diffMin % 60}m`;
+}
+
+const TableTopDiagram: React.FC<{
+  capacidad: 4 | 6;
+  state: 'libre' | 'servir' | 'servido';
+  numero: string;
+}> = ({ capacidad, state, numero }) => {
+  const fillClass =
+    state === 'servir'
+      ? 'bg-amber-500/20 border-amber-500 text-amber-800 dark:text-amber-300'
+      : state === 'servido'
+        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-800 dark:text-emerald-300'
+        : 'bg-slate-200/70 dark:bg-slate-700/60 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300';
+
+  const chairClass =
+    state === 'servir'
+      ? 'bg-amber-500'
+      : state === 'servido'
+        ? 'bg-emerald-500'
+        : 'bg-slate-300 dark:bg-slate-600';
+
+  if (capacidad === 6) {
+    return (
+      <div className="relative mx-auto w-24 h-14 flex items-center justify-center my-1">
+        {/* Sillas superiores (3) e inferiores (3) */}
+        <div className="absolute top-0 inset-x-3 flex justify-between">
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+        </div>
+        <div className="absolute bottom-0 inset-x-3 flex justify-between">
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+          <span className={`w-3.5 h-1.5 rounded-full ${chairClass}`} />
+        </div>
+        <div
+          className={`w-20 h-9 rounded-lg border-2 flex items-center justify-center font-mono text-xs font-bold tabular-nums ${fillClass}`}
+        >
+          M-{numero.padStart(2, '0')}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative mx-auto w-16 h-14 flex items-center justify-center my-1">
+      {/* 4 sillas cardinales */}
+      <span className={`absolute top-0 w-3.5 h-1.5 rounded-full ${chairClass}`} />
+      <span className={`absolute bottom-0 w-3.5 h-1.5 rounded-full ${chairClass}`} />
+      <span className={`absolute left-0.5 w-1.5 h-3.5 rounded-full ${chairClass}`} />
+      <span className={`absolute right-0.5 w-1.5 h-3.5 rounded-full ${chairClass}`} />
+      <div
+        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center font-mono text-xs font-bold tabular-nums ${fillClass}`}
+      >
+        M-{numero.padStart(2, '0')}
+      </div>
+    </div>
+  );
+};
+
 export const MozoPanel: React.FC<MozoPanelProps> = ({
   orders,
   onMarkDelivered,
   onTakeOrderForTable,
 }) => {
-  const mesas = Array.from({ length: 16 }, (_, i) => String(i + 1));
-  const pendingServeOrders = orders.filter((o) => o.estadoMozo !== 'entregado');
+  const [zoneFilter, setZoneFilter] = useState<string>('Todas');
+  const [statusFilter, setStatusFilter] = useState<'todas' | 'servir' | 'ocupadas' | 'libres'>('todas');
+  const [selectedMesa, setSelectedMesa] = useState<string>(() => {
+    const activeMesa = orders.find(
+      (o) => o.tipo === 'mesa' && o.estadoCaja !== 'cobrado' && o.mesa_numero
+    );
+    return activeMesa?.mesa_numero || '4';
+  });
+
+  const tableSummaries = useMemo(() => {
+    return SALON_MESAS.map((mesa) => {
+      const tableOrders = orders.filter(
+        (o) => o.tipo === 'mesa' && o.mesa_numero === mesa.numero && o.estadoCaja !== 'cobrado'
+      );
+      const unservedOrders = tableOrders.filter((o) => o.estadoMozo !== 'entregado');
+      const state: 'libre' | 'servir' | 'servido' =
+        unservedOrders.length > 0 ? 'servir' : tableOrders.length > 0 ? 'servido' : 'libre';
+      const total = tableOrders.reduce((acc, o) => acc + o.total, 0);
+      const oldestCreatedAt =
+        tableOrders.length > 0
+          ? tableOrders[tableOrders.length - 1].created_at
+          : null;
+
+      return {
+        ...mesa,
+        tableOrders,
+        unservedOrders,
+        state,
+        total,
+        oldestCreatedAt,
+      };
+    });
+  }, [orders]);
+
+  const occupiedCount = tableSummaries.filter((t) => t.state !== 'libre').length;
+  const toServeCount = tableSummaries.filter((t) => t.state === 'servir').length;
+  const servedActiveCount = tableSummaries.filter((t) => t.state === 'servido').length;
+  const salonActiveTotal = tableSummaries.reduce((acc, t) => acc + t.total, 0);
+
+  const visibleTables = useMemo(() => {
+    return tableSummaries.filter((t) => {
+      if (zoneFilter !== 'Todas' && t.zona !== zoneFilter) return false;
+      if (statusFilter === 'servir' && t.state !== 'servir') return false;
+      if (statusFilter === 'ocupadas' && t.state === 'libre') return false;
+      if (statusFilter === 'libres' && t.state !== 'libre') return false;
+      return true;
+    });
+  }, [tableSummaries, zoneFilter, statusFilter]);
+
+  const selectedTable = useMemo(() => {
+    return (
+      tableSummaries.find((t) => t.numero === selectedMesa) ||
+      visibleTables[0] ||
+      tableSummaries[0]
+    );
+  }, [tableSummaries, visibleTables, selectedMesa]);
+
+  const pendingDeliveries = useMemo(
+    () => orders.filter((o) => o.tipo === 'delivery' && o.estadoMozo !== 'entregado'),
+    [orders]
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Pedidos activos por servir en mesa o despachar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Pedidos por servir ({pendingServeOrders.length})
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Cuando entregues los platos o bebidas al cliente, marca &quot;Servido en mesa&quot;.
-            </p>
+    <div className="space-y-5">
+      {/* Resumen rapido del salon */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Ocupación de salón</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            {occupiedCount} / {SALON_MESAS.length}
+          </p>
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Mesas por servir</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+            {toServeCount}
+          </p>
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Servidas activas</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            {servedActiveCount}
+          </p>
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Consumo abierto</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#D4A85E] tabular-nums">
+            S/ {salonActiveTotal.toFixed(2)}
+          </p>
+        </div>
+      </div>
+
+      {/* Plano interactivo de mesas + Inspector de mesa */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Columna Izquierda: Plano del Salon */}
+        <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Plano de Salón
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Toca una mesa para ver su consumo o marcarla como servida.
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                  Por servir
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  Servido
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  Libre
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-x-auto max-w-full">
+                {['Todas', 'Salón Principal', 'Zona Cantina', 'Terraza'].map((zone) => (
+                  <button
+                    key={zone}
+                    type="button"
+                    onClick={() => setZoneFilter(zone)}
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      zoneFilter === zone
+                        ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {zone}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-x-auto max-w-full">
+                {(['todas', 'servir', 'ocupadas', 'libres'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      statusFilter === st
+                        ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {st === 'todas'
+                      ? 'Todas'
+                      : st === 'servir'
+                        ? 'Por servir'
+                        : st === 'ocupadas'
+                          ? 'Ocupadas'
+                          : 'Libres'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-slate-50/60 dark:bg-slate-950/40">
+            {visibleTables.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                No hay mesas con el filtro seleccionado.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {visibleTables.map((mesa) => {
+                  const isSelected = selectedTable?.numero === mesa.numero;
+                  return (
+                    <button
+                      key={mesa.numero}
+                      type="button"
+                      onClick={() => setSelectedMesa(mesa.numero)}
+                      className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 min-h-[144px] ${
+                        isSelected
+                          ? 'ring-2 ring-slate-900 dark:ring-[#D4A85E] border-slate-900 dark:border-[#D4A85E] bg-white dark:bg-slate-900 shadow-sm'
+                          : mesa.state === 'servir'
+                            ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800/80 hover:border-amber-400'
+                            : mesa.state === 'servido'
+                              ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/80 hover:border-emerald-400'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 w-full text-[11px]">
+                        <span className="text-slate-500 dark:text-slate-400 truncate">
+                          {mesa.zona === 'Salón Principal'
+                            ? 'Principal'
+                            : mesa.zona === 'Zona Cantina'
+                              ? 'Cantina'
+                              : 'Terraza'}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                          <Users className="w-3 h-3" />
+                          {mesa.capacidad}
+                        </span>
+                      </div>
+
+                      <TableTopDiagram
+                        capacidad={mesa.capacidad}
+                        state={mesa.state}
+                        numero={mesa.numero}
+                      />
+
+                      <div className="w-full pt-1 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-1 text-[11px]">
+                        {mesa.state === 'libre' ? (
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
+                            Disponible
+                          </span>
+                        ) : (
+                          <>
+                            <span
+                              className={`font-semibold ${
+                                mesa.state === 'servir'
+                                  ? 'text-amber-700 dark:text-amber-400'
+                                  : 'text-emerald-700 dark:text-emerald-400'
+                              }`}
+                            >
+                              {mesa.state === 'servir' ? 'Por servir' : 'Servido'}
+                            </span>
+                            <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                              S/ {mesa.total.toFixed(0)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
-        {pendingServeOrders.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            Todos los pedidos actuales ya fueron servidos en mesa.
+        {/* Columna Derecha: Inspector de Mesa Seleccionada */}
+        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {selectedTable.zona} · {selectedTable.capacidad} personas
+              </p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                Mesa {selectedTable.numero}
+              </h3>
+            </div>
+            <span
+              className={`text-xs font-semibold ${
+                selectedTable.state === 'servir'
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : selectedTable.state === 'servido'
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {selectedTable.state === 'servir'
+                ? 'Esperando entrega'
+                : selectedTable.state === 'servido'
+                  ? 'Servido en mesa'
+                  : 'Mesa libre'}
+            </span>
           </div>
-        ) : (
+
+          <div className="p-5 space-y-4">
+            {selectedTable.tableOrders.length === 0 ? (
+              <div className="py-6 text-center space-y-4">
+                <TableTopDiagram
+                  capacidad={selectedTable.capacidad}
+                  state="libre"
+                  numero={selectedTable.numero}
+                />
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Mesa {selectedTable.numero} disponible
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    No tiene comandas activas. Abre la carta para tomar un pedido directo en esta mesa.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onTakeOrderForTable(selectedTable.numero)}
+                  className="w-full min-h-[44px] px-4 py-2.5 text-xs font-semibold bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 rounded-md hover:bg-slate-800 dark:hover:bg-[#D4A85E] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  Abrir Mesa {selectedTable.numero} y tomar pedido
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <Clock className="w-3.5 h-3.5" />
+                    {selectedTable.oldestCreatedAt
+                      ? `Abierta hace ${formatElapsedMinutes(selectedTable.oldestCreatedAt)}`
+                      : 'Activa'}
+                  </span>
+                  <span className="font-mono font-bold text-sm text-slate-900 dark:text-[#D4A85E] tabular-nums">
+                    Total mesa: S/ {selectedTable.total.toFixed(2)}
+                  </span>
+                </div>
+
+                <div className="space-y-3 max-h-[380px] overflow-y-auto pr-0.5">
+                  {selectedTable.tableOrders.map((ord) => {
+                    const isServed = ord.estadoMozo === 'entregado';
+                    return (
+                      <div
+                        key={ord.id}
+                        className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
+                      >
+                        <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                          <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                            Comanda #{ord.numero_pedido} · {new Date(ord.created_at).toLocaleTimeString()}
+                          </span>
+                          <span
+                            className={`font-semibold ${
+                              isServed
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-amber-700 dark:text-amber-400'
+                            }`}
+                          >
+                            {isServed ? 'Servido' : 'Por servir'}
+                          </span>
+                        </div>
+
+                        <div className="p-3.5 space-y-2 text-xs">
+                          <ul className="space-y-1.5">
+                            {ord.items.map((it) => (
+                              <li key={it.id} className="flex items-start justify-between gap-2">
+                                <div>
+                                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                    <span className="font-mono tabular-nums mr-1.5">{it.cantidad}x</span>
+                                    {it.nombre}
+                                  </p>
+                                  {it.opciones.length > 0 && (
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                      {it.opciones.map((o) => o.valor).join(' · ')}
+                                    </p>
+                                  )}
+                                  {it.observaciones && (
+                                    <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                                      Obs: {it.observaciones}
+                                    </p>
+                                  )}
+                                </div>
+                                <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
+                                  S/ {(it.cantidad * it.precioUnitario).toFixed(2)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {ord.observaciones && (
+                            <p className="text-[11px] bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded px-2.5 py-1.5 text-amber-900 dark:text-amber-200">
+                              Nota: {ord.observaciones}
+                            </p>
+                          )}
+
+                          {!isServed && (
+                            <button
+                              type="button"
+                              onClick={() => onMarkDelivered(ord.id)}
+                              className="w-full min-h-[40px] mt-1 py-2 px-3 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
+                            >
+                              <CheckCircle2 className="w-4 h-4" />
+                              Marcar servido en mesa
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onTakeOrderForTable(selectedTable.numero)}
+                  className="w-full min-h-[44px] px-4 py-2.5 text-xs font-semibold bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 rounded-md hover:bg-slate-800 dark:hover:bg-[#D4A85E] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  Agregar pedido a Mesa {selectedTable.numero}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Despacho rapido de Delivery si hay pedidos pendientes */}
+      {pendingDeliveries.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+            <Truck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              Despacho Delivery ({pendingDeliveries.length})
+            </h3>
+          </div>
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
-            {pendingServeOrders.map((ord) => (
+            {pendingDeliveries.map((ord) => (
               <div
                 key={ord.id}
-                className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"
+                className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
               >
-                <div className="space-y-0.5 text-xs">
+                <div className="space-y-0.5">
                   <p className="font-semibold text-slate-900 dark:text-slate-100">
                     <span className="font-mono tabular-nums mr-2">#{ord.numero_pedido}</span>
-                    {ord.tipo === 'delivery'
-                      ? `DELIVERY · ${ord.datos_entrega.nombre || 'Cliente'}`
-                      : `MESA ${ord.mesa_numero}`}
+                    {ord.datos_entrega.nombre || 'Cliente'} · {ord.datos_entrega.direccion}
                   </p>
                   <p className="text-slate-600 dark:text-slate-400">
                     {ord.items.map((it) => `${it.cantidad}x ${it.nombre}`).join(' · ')}
                   </p>
                 </div>
-
                 <button
                   type="button"
                   onClick={() => onMarkDelivered(ord.id)}
-                  className="min-h-[40px] px-4 py-2 text-xs font-semibold bg-emerald-700 text-white rounded-md hover:bg-emerald-800 inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[38px] px-3.5 py-1.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  {ord.tipo === 'delivery' ? 'Entregado a motorizado' : 'Servido en mesa'}
+                  Entregado a motorizado
                 </button>
               </div>
             ))}
           </div>
-        )}
-      </div>
-
-      {/* Mapa de mesas para el Mozo */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Mapa de Salón — Atención de Mozo
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Revisa qué mesas esperan servicio, márcalas como servidas o abre la carta para agregar consumo.
-          </p>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          {mesas.map((num) => {
-            const tableOrders = orders.filter(
-              (o) => o.tipo === 'mesa' && o.mesa_numero === num && o.estadoCaja !== 'cobrado'
-            );
-            const unservedOrder = tableOrders.find((o) => o.estadoMozo !== 'entregado');
-            const totalMesa = tableOrders.reduce((acc, o) => acc + o.total, 0);
-
-            return (
-              <div
-                key={num}
-                className={`p-4 rounded-lg border flex flex-col justify-between gap-3 ${
-                  unservedOrder
-                    ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800'
-                    : tableOrders.length > 0
-                      ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-300 dark:border-emerald-800'
-                      : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tabular-nums">
-                      Mesa {num}
-                    </span>
-                    <span
-                      className={`text-[11px] font-semibold whitespace-nowrap ${
-                        unservedOrder
-                          ? 'text-amber-700 dark:text-amber-400'
-                          : tableOrders.length > 0
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {unservedOrder
-                        ? 'Por servir'
-                        : tableOrders.length > 0
-                          ? 'Servido en mesa'
-                          : 'Libre'}
-                    </span>
-                  </div>
-                  {tableOrders.length > 0 && (
-                    <p className="mt-1 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                      Cuenta: S/ {totalMesa.toFixed(2)}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  {unservedOrder && (
-                    <button
-                      type="button"
-                      onClick={() => onMarkDelivered(unservedOrder.id)}
-                      className="w-full py-1.5 px-2.5 text-xs font-semibold bg-emerald-700 text-white rounded hover:bg-emerald-800 inline-flex items-center justify-center gap-1"
-                    >
-                      <CheckCircle2 className="w-3 h-3" />
-                      Servido en mesa
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onTakeOrderForTable(num)}
-                    className="w-full py-1.5 px-2.5 text-xs font-medium bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Tomar pedido
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      )}
     </div>
   );
 };

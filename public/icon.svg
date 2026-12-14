@@ -1,20 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0%" stop-color="#27211B" />
-      <stop offset="100%" stop-color="#0E0D0C" />
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#221C16" />
+      <stop offset="55%" stop-color="#111013" />
+      <stop offset="100%" stop-color="#07070A" />
     </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F2D28B" />
+    <radialGradient id="aura" cx="50%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#D4A85E" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#D4A85E" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="beskarDome" x1="20%" y1="10%" x2="82%" y2="85%">
+      <stop offset="0%" stop-color="#F2ECE1" />
+      <stop offset="28%" stop-color="#C9BEB0" />
+      <stop offset="68%" stop-color="#6F675E" />
+      <stop offset="100%" stop-color="#2E2925" />
+    </linearGradient>
+    <linearGradient id="beskarCheekL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#534D46" />
+      <stop offset="100%" stop-color="#1E1B18" />
+    </linearGradient>
+    <linearGradient id="beskarCheekR" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8A8073" />
+      <stop offset="100%" stop-color="#25211E" />
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6DC9D" />
       <stop offset="50%" stop-color="#D4A85E" />
-      <stop offset="100%" stop-color="#9A702D" />
+      <stop offset="100%" stop-color="#8B6225" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.45" />
-  <g fill="none" stroke="url(#gold)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" transform="translate(86, 86) scale(14.16)">
-    <path d="M12 3a7 7 0 0 0-7 7v4.5c0 1.4.8 2.6 2 3.2L9 19v2h6v-2l2-1.3c1.2-.6 2-1.8 2-3.2V10a7 7 0 0 0-7-7Z" />
-    <path d="M7.5 11.5h9l-1 2.2H8.5l-1-2.2Z" />
-    <path d="M12 13.7V19" />
-  </g>
+
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <circle cx="256" cy="240" r="220" fill="url(#aura)" />
+
+  <!-- Subtle outer tactical ring -->
+  <circle cx="256" cy="256" r="218" fill="none" stroke="#D4A85E" stroke-opacity="0.22" stroke-width="3" />
+
+  <!-- Rangefinder stalk & beacon (left side) -->
+  <rect x="112" y="138" width="12" height="145" rx="5" fill="#9E9386" />
+  <path d="M104 128 h38 c5 0 9 4 9 9 v14 c0 5-4 9-9 9 h-38 c-5 0-9-4-9-9 v-14 c0-5 4-9 9-9 z" fill="url(#goldTrim)" />
+  <circle cx="114" cy="144" r="4.5" fill="#0B0B0D" />
+
+  <!-- Left & Right Ear Pods -->
+  <rect x="104" y="226" width="32" height="106" rx="11" fill="#5D554D" stroke="#C9BEB0" stroke-width="3" />
+  <rect x="376" y="226" width="32" height="106" rx="11" fill="#46403A" stroke="#9E9386" stroke-width="3" />
+
+  <!-- Main Beskar Helmet Shell -->
+  <path
+    d="M256 82 C164 82 126 146 126 236 L126 322 C126 368 156 404 202 422 L232 430 L232 278 L280 278 L280 430 L310 422 C356 404 386 368 386 322 L386 236 C386 146 348 82 256 82 Z"
+    fill="url(#beskarDome)"
+    stroke="#F5EFE6"
+    stroke-opacity="0.35"
+    stroke-width="4"
+  />
+
+  <!-- Center Dome Crest Ridge -->
+  <path d="M242 84 L270 84 L266 218 L246 218 Z" fill="url(#goldTrim)" opacity="0.88" />
+  <path d="M150 184 Q256 164 362 184" fill="none" stroke="#F5EFE6" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Recessed Cheek Bevels -->
+  <path d="M138 258 L224 276 L224 410 L176 382 C152 364 138 334 138 298 Z" fill="url(#beskarCheekL)" />
+  <path d="M374 258 L288 276 L288 410 L336 382 C360 364 374 334 374 298 Z" fill="url(#beskarCheekR)" />
+
+  <!-- Iconic Obsidian T-Visor -->
+  <path
+    d="M142 214 L370 214 L354 256 L276 266 L274 426 L238 426 L236 266 L158 256 Z"
+    fill="#070709"
+    stroke="url(#goldTrim)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Visor Specular Rim Reflection -->
+  <path d="M158 225 L354 225" stroke="#D4A85E" stroke-opacity="0.65" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M248 268 L248 412" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round" />
 </svg>
