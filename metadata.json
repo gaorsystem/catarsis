@@ -1,0 +1,6 @@
+{
+  "name": "Catarsis Resto · Bar",
+  "description": "Carta digital visual de Catarsis Resto Bar con Festival de Pastas, Coctelería de Autor, pedidos en Mesa o Delivery y panel Root para el agente de impresión térmica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
