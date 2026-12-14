@@ -39,6 +39,10 @@ export interface SimPedido {
   estadoCocina?: 'pendiente' | 'preparando' | 'listo';
   estadoMozo?: 'esperando' | 'entregado';
   estadoCaja?: 'pendiente' | 'cobrado';
+  metodoPagoCobro?: string;
+  montoRecibido?: number;
+  vuelto?: number;
+  cobradoEn?: string;
 }
 
 export type StaffRole = 'cocina' | 'mozo' | 'caja' | 'root';
@@ -378,4 +382,186 @@ export function buildTicketBlocks(
     footerLines,
     plainText,
   };
+}
+
+export function createSampleDemoOrders(): SimPedido[] {
+  const now = Date.now();
+  return [
+    {
+      id: 'demo-order-1045',
+      numero_pedido: 1045,
+      tipo: 'mesa',
+      mesa_numero: '4',
+      observaciones: 'Servir los tragos junto con las pastas.',
+      confirmado: true,
+      impreso: true,
+      impreso_en: new Date(now - 9 * 60_000).toISOString(),
+      created_at: new Date(now - 10 * 60_000).toISOString(),
+      datos_entrega: {
+        nombre: '',
+        telefono: '',
+        direccion: '',
+        referencia: '',
+        metodo_pago: 'Tarjeta / POS',
+      },
+      items: [
+        {
+          id: 'demo-item-1',
+          nombre: 'Fettuccini a la Huancaína',
+          cantidad: 2,
+          precioUnitario: 33,
+          area_preparacion: 'cocina',
+          opciones: [
+            { grupo: 'Pasta', valor: 'Fettuccini' },
+            { grupo: 'Proteína', valor: 'Lomo Saltado (+S/ 8)' },
+          ],
+          observaciones: 'Pasta al dente',
+        },
+        {
+          id: 'demo-item-2',
+          nombre: 'Pisco Sour',
+          cantidad: 2,
+          precioUnitario: 25,
+          area_preparacion: 'barra',
+          opciones: [{ grupo: 'Preparación', valor: 'Clásico peruano' }],
+        },
+      ],
+      total: 116,
+      estadoCocina: 'listo',
+      estadoMozo: 'esperando',
+      estadoCaja: 'pendiente',
+    },
+    {
+      id: 'demo-order-1046',
+      numero_pedido: 1046,
+      tipo: 'delivery',
+      mesa_numero: '',
+      observaciones: 'Llamar al llegar a portería.',
+      confirmado: true,
+      impreso: true,
+      impreso_en: new Date(now - 5 * 60_000).toISOString(),
+      created_at: new Date(now - 6 * 60_000).toISOString(),
+      datos_entrega: {
+        nombre: 'Camila Mendoza',
+        telefono: '987 654 321',
+        direccion: 'Av. Javier Prado Este 2450, San Borja',
+        referencia: 'Edificio Torre Sur, Dpto 602',
+        metodo_pago: 'Yape / Plin',
+      },
+      items: [
+        {
+          id: 'demo-item-3',
+          nombre: 'Espagueti al Pesto',
+          cantidad: 1,
+          precioUnitario: 45,
+          area_preparacion: 'cocina',
+          opciones: [
+            { grupo: 'Pasta', valor: 'Espagueti' },
+            { grupo: 'Proteína', valor: 'Churrasco (+S/ 20)' },
+          ],
+          observaciones: 'Término medio',
+        },
+        {
+          id: 'demo-item-4',
+          nombre: 'Corona Margarita',
+          cantidad: 1,
+          precioUnitario: 32,
+          area_preparacion: 'barra',
+          opciones: [{ grupo: 'Estilo', valor: 'Coronita invertida' }],
+        },
+      ],
+      total: 77,
+      estadoCocina: 'preparando',
+      estadoMozo: 'esperando',
+      estadoCaja: 'pendiente',
+    },
+    {
+      id: 'demo-order-1047',
+      numero_pedido: 1047,
+      tipo: 'mesa',
+      mesa_numero: '9',
+      observaciones: '',
+      confirmado: true,
+      impreso: false,
+      impreso_en: null,
+      created_at: new Date(now - 2 * 60_000).toISOString(),
+      datos_entrega: {
+        nombre: '',
+        telefono: '',
+        direccion: '',
+        referencia: '',
+        metodo_pago: 'Efectivo',
+      },
+      items: [
+        {
+          id: 'demo-item-5',
+          nombre: 'Penne Alfredo',
+          cantidad: 1,
+          precioUnitario: 38,
+          area_preparacion: 'cocina',
+          opciones: [
+            { grupo: 'Pasta', valor: 'Penne' },
+            { grupo: 'Proteína', valor: 'Pechuga a la Plancha (+S/ 13)' },
+          ],
+        },
+        {
+          id: 'demo-item-6',
+          nombre: 'Fettuccini a la Boloñesa',
+          cantidad: 1,
+          precioUnitario: 25,
+          area_preparacion: 'cocina',
+          opciones: [{ grupo: 'Pasta', valor: 'Fettuccini' }],
+          observaciones: 'Sin queso extra',
+        },
+      ],
+      total: 63,
+      estadoCocina: 'pendiente',
+      estadoMozo: 'esperando',
+      estadoCaja: 'pendiente',
+    },
+    {
+      id: 'demo-order-1044',
+      numero_pedido: 1044,
+      tipo: 'mesa',
+      mesa_numero: '2',
+      observaciones: '',
+      confirmado: true,
+      impreso: true,
+      impreso_en: new Date(now - 24 * 60_000).toISOString(),
+      created_at: new Date(now - 25 * 60_000).toISOString(),
+      datos_entrega: {
+        nombre: '',
+        telefono: '',
+        direccion: '',
+        referencia: '',
+        metodo_pago: 'Tarjeta / POS',
+      },
+      items: [
+        {
+          id: 'demo-item-7',
+          nombre: 'Espagueti a la Huancaína',
+          cantidad: 1,
+          precioUnitario: 25,
+          area_preparacion: 'cocina',
+          opciones: [{ grupo: 'Pasta', valor: 'Espagueti' }],
+        },
+        {
+          id: 'demo-item-8',
+          nombre: 'Mojito Clásico',
+          cantidad: 2,
+          precioUnitario: 26,
+          area_preparacion: 'barra',
+          opciones: [{ grupo: 'Estilo', valor: 'Hierbabuena fresca' }],
+        },
+      ],
+      total: 77,
+      estadoCocina: 'listo',
+      estadoMozo: 'entregado',
+      estadoCaja: 'cobrado',
+      metodoPagoCobro: 'Tarjeta POS',
+      montoRecibido: 77,
+      vuelto: 0,
+      cobradoEn: new Date(now - 12 * 60_000).toISOString(),
+    },
+  ];
 }

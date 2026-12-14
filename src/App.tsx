@@ -19,6 +19,7 @@ import { RootDashboard, RootLogEntry } from './components/RootDashboard';
 import { RootLoginModal } from './components/RootLoginModal';
 import { DEFAULT_INTRO_PHOTO } from './components/StarWarsIntro';
 import {
+  createSampleDemoOrders,
   DEFAULT_STAFF_PROFILES,
   PASTA_SALSAS,
   PASTA_TYPES,
@@ -198,9 +199,20 @@ export default function App() {
   const [allOrders, setAllOrders] = useState<SimPedido[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_ORDERS_KEY);
-      return saved ? (JSON.parse(saved) as SimPedido[]) : [];
-    } catch {
+      const seededFlag = localStorage.getItem('catarsis_demo_orders_seeded_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved) as SimPedido[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+      if (!seededFlag) {
+        localStorage.setItem('catarsis_demo_orders_seeded_v1', '1');
+        return createSampleDemoOrders();
+      }
       return [];
+    } catch {
+      return createSampleDemoOrders();
     }
   });
 
@@ -549,19 +561,22 @@ export default function App() {
     setStaffProfiles((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const handleUpdateCocinaStatus = (
-    orderId: string,
-    nextStatus: 'pendiente' | 'preparando' | 'listo'
-  ) => {
+  const handleReprintTicket = (orderId: string) => {
+    const target = allOrders.find((o) => o.id === orderId);
+    if (!target) return;
+    const nowIso = new Date().toISOString();
     setAllOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, estadoCocina: nextStatus } : o))
+      prev.map((o) => (o.id === orderId ? { ...o, impreso: true, impreso_en: nowIso } : o))
     );
+    appendRootLog('ok', `[Reimpresión 80mm] Pedido #${target.numero_pedido} enviado a impresora térmica.`);
+    showToast(`Ticket #${target.numero_pedido} enviado a impresora térmica 80mm.`);
   };
 
   const handleMarkMozoDelivered = (orderId: string) => {
     setAllOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, estadoMozo: 'entregado' } : o))
     );
+    showToast('Pedido marcado como servido en mesa.');
   };
 
   const handleTakeOrderForTable = (mesaNum: string) => {
@@ -571,11 +586,40 @@ export default function App() {
     setShowStaffDashboard(false);
   };
 
-  const handleToggleCajaPaid = (orderId: string) => {
+  const handleCheckoutOrder = (
+    orderId: string,
+    payment: { metodoPagoCobro: string; montoRecibido: number; vuelto: number }
+  ) => {
+    const nowIso = new Date().toISOString();
     setAllOrders((prev) =>
       prev.map((o) =>
         o.id === orderId
-          ? { ...o, estadoCaja: o.estadoCaja === 'cobrado' ? 'pendiente' : 'cobrado' }
+          ? {
+              ...o,
+              estadoCaja: 'cobrado',
+              metodoPagoCobro: payment.metodoPagoCobro,
+              montoRecibido: payment.montoRecibido,
+              vuelto: payment.vuelto,
+              cobradoEn: nowIso,
+            }
+          : o
+      )
+    );
+    appendRootLog('ok', `[Caja POS] Cobro registrado (${payment.metodoPagoCobro}) para orden ${orderId}.`);
+  };
+
+  const handleReopenOrder = (orderId: string) => {
+    setAllOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              estadoCaja: 'pendiente',
+              metodoPagoCobro: undefined,
+              montoRecibido: undefined,
+              vuelto: undefined,
+              cobradoEn: undefined,
+            }
           : o
       )
     );
@@ -607,10 +651,15 @@ export default function App() {
           queueJobs={queueJobs}
           logs={rootLogs}
           onFlushQueue={flushQueue}
-          onUpdateCocinaStatus={handleUpdateCocinaStatus}
+          onReprintTicket={handleReprintTicket}
           onMarkMozoDelivered={handleMarkMozoDelivered}
           onTakeOrderForTable={handleTakeOrderForTable}
-          onToggleCajaPaid={handleToggleCajaPaid}
+          onCheckoutOrder={handleCheckoutOrder}
+          onReopenOrder={handleReopenOrder}
+          onLoadSampleOrders={() => {
+            setAllOrders(createSampleDemoOrders());
+            showToast('Pedidos de ejemplo cargados en Cocina, Mozo y Caja.');
+          }}
           onBackToStorefront={() => setShowStaffDashboard(false)}
           onLogout={() => {
             setActiveProfile(null);

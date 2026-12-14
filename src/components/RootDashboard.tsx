@@ -40,10 +40,15 @@ interface RootDashboardProps {
   queueJobs: Record<string, SimQueuedJob>;
   logs: RootLogEntry[];
   onFlushQueue: () => void;
-  onUpdateCocinaStatus: (orderId: string, nextStatus: 'pendiente' | 'preparando' | 'listo') => void;
+  onReprintTicket: (orderId: string) => void;
   onMarkMozoDelivered: (orderId: string) => void;
   onTakeOrderForTable: (mesaNumero: string) => void;
-  onToggleCajaPaid: (orderId: string) => void;
+  onCheckoutOrder: (
+    orderId: string,
+    payment: { metodoPagoCobro: string; montoRecibido: number; vuelto: number }
+  ) => void;
+  onReopenOrder: (orderId: string) => void;
+  onLoadSampleOrders?: () => void;
   onBackToStorefront: () => void;
   onLogout: () => void;
 }
@@ -72,10 +77,12 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
   queueJobs,
   logs,
   onFlushQueue,
-  onUpdateCocinaStatus,
+  onReprintTicket,
   onMarkMozoDelivered,
   onTakeOrderForTable,
-  onToggleCajaPaid,
+  onCheckoutOrder,
+  onReopenOrder,
+  onLoadSampleOrders,
   onBackToStorefront,
   onLogout,
 }) => {
@@ -243,7 +250,11 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
 
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {activeTab === 'cocina' && (
-          <CocinaPanel orders={orders} onUpdateCocinaStatus={onUpdateCocinaStatus} />
+          <CocinaPanel
+            orders={orders}
+            onReprintTicket={onReprintTicket}
+            onLoadSampleOrders={onLoadSampleOrders}
+          />
         )}
 
         {activeTab === 'mozo' && (
@@ -255,7 +266,13 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
         )}
 
         {activeTab === 'caja' && (
-          <CajaPanel orders={orders} onToggleCajaPaid={onToggleCajaPaid} />
+          <CajaPanel
+            orders={orders}
+            onCheckoutOrder={onCheckoutOrder}
+            onReopenOrder={onReopenOrder}
+            onReprintTicket={onReprintTicket}
+            onLoadSampleOrders={onLoadSampleOrders}
+          />
         )}
 
         {role === 'root' && activeTab === 'perfiles' && (

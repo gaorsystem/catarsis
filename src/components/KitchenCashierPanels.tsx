@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Banknote,
   CheckCircle2,
-  Clock,
   CreditCard,
   MapPin,
   Phone,
   Plus,
+  Printer,
+  Receipt,
+  Search,
+  Smartphone,
   Trash2,
   Truck,
   User,
@@ -16,168 +20,167 @@ import { SimPedido, StaffProfile, StaffRole } from '../ticketEngine';
 
 interface CocinaPanelProps {
   orders: SimPedido[];
-  onUpdateCocinaStatus: (orderId: string, nextStatus: 'pendiente' | 'preparando' | 'listo') => void;
+  onReprintTicket: (orderId: string) => void;
+  onLoadSampleOrders?: () => void;
 }
 
 export const CocinaPanel: React.FC<CocinaPanelProps> = ({
   orders,
-  onUpdateCocinaStatus,
+  onReprintTicket,
+  onLoadSampleOrders,
 }) => {
   if (orders.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-12 text-center">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-12 text-center space-y-3">
         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-          Sin comandas pendientes en Cocina / Barra
+          Sin comandas impresas en Cocina / Barra
         </p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Los pedidos confirmados desde Salón o Delivery aparecerán aquí al instante.
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Cada pedido confirmado se envía directo a la impresora térmica de 80 mm.
         </p>
+        {onLoadSampleOrders && (
+          <button
+            type="button"
+            onClick={onLoadSampleOrders}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 rounded-md hover:bg-slate-800"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Cargar pedidos de ejemplo
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
-      {orders.map((order) => {
-        const status = order.estadoCocina || 'pendiente';
-        const cocinaItems = order.items.filter((i) => i.area_preparacion === 'cocina');
-        const barraItems = order.items.filter((i) => i.area_preparacion === 'barra');
+    <div className="space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <span>
+          Flujo directo a papel: las comandas se imprimen automáticamente en 80 mm para Cocina y Barra.
+        </span>
+        <span className="font-mono font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
+          Tickets recibidos: {orders.length}
+        </span>
+      </div>
 
-        return (
-          <article
-            key={order.id}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col"
-          >
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                    #{order.numero_pedido}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    {order.tipo === 'delivery' ? 'DELIVERY' : `MESA ${order.mesa_numero || '1'}`}
-                  </span>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+        {orders.map((order) => {
+          const cocinaItems = order.items.filter((i) => i.area_preparacion === 'cocina');
+          const barraItems = order.items.filter((i) => i.area_preparacion === 'barra');
+
+          return (
+            <article
+              key={order.id}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col"
+            >
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                      #{order.numero_pedido}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {order.tipo === 'delivery' ? 'DELIVERY' : `MESA ${order.mesa_numero || '1'}`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                    {new Date(order.created_at).toLocaleTimeString()}
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
-                  {new Date(order.created_at).toLocaleTimeString()}
-                </p>
+
+                <span
+                  className={`text-xs font-semibold whitespace-nowrap ${
+                    order.impreso
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  {order.impreso ? 'Ticket impreso' : 'En cola de impresión'}
+                </span>
               </div>
 
-              <span
-                className={`text-xs font-semibold ${
-                  status === 'listo'
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : status === 'preparando'
-                      ? 'text-amber-700 dark:text-amber-400'
-                      : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                {status === 'listo' ? 'Listo' : status === 'preparando' ? 'En preparación' : 'Pendiente'}
-              </span>
-            </div>
-
-            <div className="p-4 space-y-4 flex-1 text-xs">
-              {cocinaItems.length > 0 && (
-                <div className="space-y-2">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                    <Utensils className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                    Cocina
-                  </p>
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
-                    {cocinaItems.map((it) => (
-                      <div key={it.id} className="p-2.5 space-y-1">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
-                          <span className="font-mono tabular-nums mr-1.5">{it.cantidad}x</span>
-                          {it.nombre}
-                        </p>
-                        {it.opciones.length > 0 && (
-                          <p className="text-slate-600 dark:text-slate-400">
-                            {it.opciones.map((o) => `${o.grupo}: ${o.valor}`).join(' · ')}
+              <div className="p-4 space-y-3 flex-1 text-xs">
+                {cocinaItems.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                      <Utensils className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                      Cocina
+                    </p>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
+                      {cocinaItems.map((it) => (
+                        <div key={it.id} className="p-2.5 space-y-0.5">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="font-mono tabular-nums mr-1.5">{it.cantidad}x</span>
+                            {it.nombre}
                           </p>
-                        )}
-                        {it.observaciones && (
-                          <p className="text-amber-800 dark:text-amber-400 font-medium">
-                            Obs: {it.observaciones}
-                          </p>
-                        )}
-                      </div>
-                    ))}
+                          {it.opciones.length > 0 && (
+                            <p className="text-slate-600 dark:text-slate-400">
+                              {it.opciones.map((o) => `${o.grupo}: ${o.valor}`).join(' · ')}
+                            </p>
+                          )}
+                          {it.observaciones && (
+                            <p className="text-amber-800 dark:text-amber-400 font-medium">
+                              Obs: {it.observaciones}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {barraItems.length > 0 && (
-                <div className="space-y-2">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">Barra / Tragos</p>
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
-                    {barraItems.map((it) => (
-                      <div key={it.id} className="p-2.5 space-y-1">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
-                          <span className="font-mono tabular-nums mr-1.5">{it.cantidad}x</span>
-                          {it.nombre}
-                        </p>
-                        {it.observaciones && (
-                          <p className="text-amber-800 dark:text-amber-400 font-medium">
-                            Obs: {it.observaciones}
+                {barraItems.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">Barra / Tragos</p>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
+                      {barraItems.map((it) => (
+                        <div key={it.id} className="p-2.5 space-y-0.5">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="font-mono tabular-nums mr-1.5">{it.cantidad}x</span>
+                            {it.nombre}
                           </p>
-                        )}
-                      </div>
-                    ))}
+                          {it.observaciones && (
+                            <p className="text-amber-800 dark:text-amber-400 font-medium">
+                              Obs: {it.observaciones}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {order.observaciones && (
-                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-md p-2.5 text-amber-900 dark:text-amber-200">
-                  <span className="font-semibold">Nota general:</span> {order.observaciones}
-                </div>
-              )}
+                {order.observaciones && (
+                  <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-md p-2.5 text-amber-900 dark:text-amber-200">
+                    <span className="font-semibold">Nota:</span> {order.observaciones}
+                  </div>
+                )}
 
-              {order.tipo === 'delivery' && (
-                <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-md p-2.5 text-slate-700 dark:text-slate-300 space-y-0.5">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">Entrega Delivery:</p>
-                  <p>
-                    {order.datos_entrega.nombre} · {order.datos_entrega.telefono}
-                  </p>
-                  <p>{order.datos_entrega.direccion}</p>
-                </div>
-              )}
-            </div>
+                {order.tipo === 'delivery' && (
+                  <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-md p-2.5 text-slate-700 dark:text-slate-300 space-y-0.5">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">Delivery:</p>
+                    <p>
+                      {order.datos_entrega.nombre} · {order.datos_entrega.telefono}
+                    </p>
+                    <p>{order.datos_entrega.direccion}</p>
+                  </div>
+                )}
+              </div>
 
-            <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center gap-2">
-              {status === 'pendiente' && (
+              <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
                 <button
                   type="button"
-                  onClick={() => onUpdateCocinaStatus(order.id, 'preparando')}
-                  className="flex-1 py-2 px-3 text-xs font-semibold bg-amber-600 text-white rounded-md hover:bg-amber-700 inline-flex items-center justify-center gap-1.5"
+                  onClick={() => onReprintTicket(order.id)}
+                  className="w-full min-h-[38px] py-1.5 px-3 text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
                 >
-                  <Clock className="w-3.5 h-3.5" />
-                  Iniciar preparación
+                  <Printer className="w-3.5 h-3.5" />
+                  Reimprimir ticket 80mm
                 </button>
-              )}
-              {status === 'preparando' && (
-                <button
-                  type="button"
-                  onClick={() => onUpdateCocinaStatus(order.id, 'listo')}
-                  className="flex-1 py-2 px-3 text-xs font-semibold bg-emerald-700 text-white rounded-md hover:bg-emerald-800 inline-flex items-center justify-center gap-1.5"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Marcar Listo
-                </button>
-              )}
-              {status === 'listo' && (
-                <button
-                  type="button"
-                  onClick={() => onUpdateCocinaStatus(order.id, 'pendiente')}
-                  className="flex-1 py-2 px-3 text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Reabrir comanda
-                </button>
-              )}
-            </div>
-          </article>
-        );
-      })}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -194,32 +197,30 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
   onTakeOrderForTable,
 }) => {
   const mesas = Array.from({ length: 16 }, (_, i) => String(i + 1));
-  const readyOrders = orders.filter(
-    (o) => o.estadoCocina === 'listo' && o.estadoMozo !== 'entregado'
-  );
+  const pendingServeOrders = orders.filter((o) => o.estadoMozo !== 'entregado');
 
   return (
     <div className="space-y-6">
-      {/* Comandas listas para entregar */}
+      {/* Pedidos activos por servir en mesa o despachar */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Listos en Cocina / Barra para servir ({readyOrders.length})
+              Pedidos por servir ({pendingServeOrders.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Confirma cuando entregues los platos o tragos en mesa.
+              Cuando entregues los platos o bebidas al cliente, marca &quot;Servido en mesa&quot;.
             </p>
           </div>
         </div>
 
-        {readyOrders.length === 0 ? (
+        {pendingServeOrders.length === 0 ? (
           <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            No hay pedidos marcados como listos pendientes de entrega.
+            Todos los pedidos actuales ya fueron servidos en mesa.
           </div>
         ) : (
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
-            {readyOrders.map((ord) => (
+            {pendingServeOrders.map((ord) => (
               <div
                 key={ord.id}
                 className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"
@@ -227,7 +228,9 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
                 <div className="space-y-0.5 text-xs">
                   <p className="font-semibold text-slate-900 dark:text-slate-100">
                     <span className="font-mono tabular-nums mr-2">#{ord.numero_pedido}</span>
-                    {ord.tipo === 'delivery' ? 'DELIVERY (Listo para despacho)' : `MESA ${ord.mesa_numero}`}
+                    {ord.tipo === 'delivery'
+                      ? `DELIVERY · ${ord.datos_entrega.nombre || 'Cliente'}`
+                      : `MESA ${ord.mesa_numero}`}
                   </p>
                   <p className="text-slate-600 dark:text-slate-400">
                     {ord.items.map((it) => `${it.cantidad}x ${it.nombre}`).join(' · ')}
@@ -237,9 +240,10 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onMarkDelivered(ord.id)}
-                  className="px-3.5 py-1.5 text-xs font-semibold bg-emerald-700 text-white rounded-md hover:bg-emerald-800 whitespace-nowrap"
+                  className="min-h-[40px] px-4 py-2 text-xs font-semibold bg-emerald-700 text-white rounded-md hover:bg-emerald-800 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  Entregado
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {ord.tipo === 'delivery' ? 'Entregado a motorizado' : 'Servido en mesa'}
                 </button>
               </div>
             ))}
@@ -254,7 +258,7 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
             Mapa de Salón — Atención de Mozo
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Visualiza el estado por mesa o abre la carta directamente para tomar un pedido en mesa.
+            Revisa qué mesas esperan servicio, márcalas como servidas o abre la carta para agregar consumo.
           </p>
         </div>
 
@@ -263,58 +267,68 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
             const tableOrders = orders.filter(
               (o) => o.tipo === 'mesa' && o.mesa_numero === num && o.estadoCaja !== 'cobrado'
             );
-            const hasReady = tableOrders.some(
-              (o) => o.estadoCocina === 'listo' && o.estadoMozo !== 'entregado'
-            );
+            const unservedOrder = tableOrders.find((o) => o.estadoMozo !== 'entregado');
             const totalMesa = tableOrders.reduce((acc, o) => acc + o.total, 0);
 
             return (
               <div
                 key={num}
                 className={`p-4 rounded-lg border flex flex-col justify-between gap-3 ${
-                  hasReady
-                    ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+                  unservedOrder
+                    ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800'
                     : tableOrders.length > 0
-                      ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800'
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-300 dark:border-emerald-800'
                       : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tabular-nums">
                       Mesa {num}
                     </span>
                     <span
-                      className={`text-[11px] font-semibold ${
-                        hasReady
-                          ? 'text-emerald-700 dark:text-emerald-400'
+                      className={`text-[11px] font-semibold whitespace-nowrap ${
+                        unservedOrder
+                          ? 'text-amber-700 dark:text-amber-400'
                           : tableOrders.length > 0
-                            ? 'text-amber-700 dark:text-amber-400'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
-                      {hasReady
-                        ? 'Listo servir'
+                      {unservedOrder
+                        ? 'Por servir'
                         : tableOrders.length > 0
-                          ? `${tableOrders.length} orden(es)`
+                          ? 'Servido en mesa'
                           : 'Libre'}
                     </span>
                   </div>
                   {tableOrders.length > 0 && (
                     <p className="mt-1 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                      Consumo: S/ {totalMesa.toFixed(2)}
+                      Cuenta: S/ {totalMesa.toFixed(2)}
                     </p>
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onTakeOrderForTable(num)}
-                  className="w-full py-1.5 px-2.5 text-xs font-medium bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1"
-                >
-                  <Plus className="w-3 h-3" />
-                  Tomar pedido
-                </button>
+                <div className="space-y-1.5">
+                  {unservedOrder && (
+                    <button
+                      type="button"
+                      onClick={() => onMarkDelivered(unservedOrder.id)}
+                      className="w-full py-1.5 px-2.5 text-xs font-semibold bg-emerald-700 text-white rounded hover:bg-emerald-800 inline-flex items-center justify-center gap-1"
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      Servido en mesa
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onTakeOrderForTable(num)}
+                    className="w-full py-1.5 px-2.5 text-xs font-medium bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Tomar pedido
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -326,163 +340,507 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
 
 interface CajaPanelProps {
   orders: SimPedido[];
-  onToggleCajaPaid: (orderId: string) => void;
+  onCheckoutOrder: (
+    orderId: string,
+    payment: { metodoPagoCobro: string; montoRecibido: number; vuelto: number }
+  ) => void;
+  onReopenOrder: (orderId: string) => void;
+  onReprintTicket: (orderId: string) => void;
+  onLoadSampleOrders?: () => void;
 }
 
-export const CajaPanel: React.FC<CajaPanelProps> = ({ orders, onToggleCajaPaid }) => {
+const PAYMENT_METHODS = [
+  { id: 'Efectivo', label: 'Efectivo', icon: Banknote },
+  { id: 'Yape / Plin', label: 'Yape / Plin', icon: Smartphone },
+  { id: 'Tarjeta POS', label: 'Tarjeta POS', icon: CreditCard },
+  { id: 'Transferencia', label: 'Transferencia', icon: Receipt },
+] as const;
+
+export const CajaPanel: React.FC<CajaPanelProps> = ({
+  orders,
+  onCheckoutOrder,
+  onReopenOrder,
+  onReprintTicket,
+  onLoadSampleOrders,
+}) => {
+  const [filterMode, setFilterMode] = useState<'pendiente' | 'cobrado' | 'todos'>('todos');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(
+    () => orders.find((o) => o.estadoCaja !== 'cobrado')?.id || orders[0]?.id || null
+  );
+  const [paymentMethod, setPaymentMethod] = useState<string>('Efectivo');
+  const [cashReceivedStr, setCashReceivedStr] = useState<string>('');
+  const [checkoutMsg, setCheckoutMsg] = useState<string | null>(null);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return orders.filter((o) => {
+      if (filterMode === 'pendiente' && o.estadoCaja === 'cobrado') return false;
+      if (filterMode === 'cobrado' && o.estadoCaja !== 'cobrado') return false;
+      if (!q) return true;
+      const matchNum = String(o.numero_pedido).includes(q);
+      const matchMesa = o.mesa_numero && `mesa ${o.mesa_numero}`.includes(q);
+      const matchClient = o.datos_entrega.nombre.toLowerCase().includes(q);
+      const matchDelivery = o.tipo === 'delivery' && 'delivery'.includes(q);
+      return matchNum || matchMesa || matchClient || matchDelivery;
+    });
+  }, [orders, filterMode, searchQuery]);
+
+  const activeOrder = useMemo(() => {
+    if (selectedOrderId) {
+      const exact = orders.find((o) => o.id === selectedOrderId);
+      if (exact) return exact;
+    }
+    return filteredOrders[0] || orders[0] || null;
+  }, [orders, filteredOrders, selectedOrderId]);
+
+  useEffect(() => {
+    if (!activeOrder) return;
+    setCheckoutMsg(null);
+    if (activeOrder.estadoCaja === 'cobrado' && activeOrder.metodoPagoCobro) {
+      setPaymentMethod(activeOrder.metodoPagoCobro);
+      setCashReceivedStr(
+        activeOrder.montoRecibido !== undefined
+          ? String(activeOrder.montoRecibido)
+          : String(activeOrder.total)
+      );
+    } else {
+      const defaultMethod =
+        activeOrder.tipo === 'delivery' && activeOrder.datos_entrega.metodo_pago
+          ? activeOrder.datos_entrega.metodo_pago
+          : 'Efectivo';
+      setPaymentMethod(defaultMethod);
+      setCashReceivedStr(String(activeOrder.total));
+    }
+  }, [activeOrder?.id, activeOrder?.estadoCaja]);
+
   const totalVendido = orders.reduce((acc, o) => acc + o.total, 0);
-  const totalCobrado = orders
-    .filter((o) => o.estadoCaja === 'cobrado')
+  const totalPendiente = orders
+    .filter((o) => o.estadoCaja !== 'cobrado')
     .reduce((acc, o) => acc + o.total, 0);
-  const totalDelivery = orders.filter((o) => o.tipo === 'delivery').length;
+  const totalEfectivo = orders
+    .filter((o) => o.estadoCaja === 'cobrado' && o.metodoPagoCobro === 'Efectivo')
+    .reduce((acc, o) => acc + o.total, 0);
+  const totalDigital = orders
+    .filter((o) => o.estadoCaja === 'cobrado' && o.metodoPagoCobro !== 'Efectivo')
+    .reduce((acc, o) => acc + o.total, 0);
+
+  const parsedCash = Number.parseFloat(cashReceivedStr);
+  const cashReceived = Number.isFinite(parsedCash) ? parsedCash : 0;
+  const isCash = paymentMethod === 'Efectivo';
+  const vuelto = activeOrder ? Math.max(0, cashReceived - activeOrder.total) : 0;
+  const faltante = activeOrder && isCash ? Math.max(0, activeOrder.total - cashReceived) : 0;
+
+  const handleConfirmCobro = () => {
+    if (!activeOrder) return;
+    if (isCash && cashReceived < activeOrder.total) {
+      setCheckoutMsg(`El efectivo recibido es menor al total (falta S/ ${faltante.toFixed(2)}).`);
+      return;
+    }
+    const received = isCash ? cashReceived : activeOrder.total;
+    const change = isCash ? Number((received - activeOrder.total).toFixed(2)) : 0;
+    onCheckoutOrder(activeOrder.id, {
+      metodoPagoCobro: paymentMethod,
+      montoRecibido: received,
+      vuelto: change,
+    });
+    setCheckoutMsg(
+      isCash
+        ? `Cobro registrado en Efectivo. Vuelto a entregar: S/ ${change.toFixed(2)}`
+        : `Cobro registrado con ${paymentMethod}.`
+    );
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div className="space-y-5">
+      {/* KPIs de Caja POS */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Pedidos en Caja</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-            {orders.length}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Por cobrar</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+            S/ {totalPendiente.toFixed(2)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Pedidos Delivery</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-            {totalDelivery}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Efectivo en caja</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            S/ {totalEfectivo.toFixed(2)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Cobrado</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-            S/ {totalCobrado.toFixed(2)}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Yape / Tarjeta</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            S/ {totalDigital.toFixed(2)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Total acumulado</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Venta total ({orders.length})</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
             S/ {totalVendido.toFixed(2)}
           </p>
         </div>
       </div>
 
       {orders.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-12 text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-12 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-            Sin pedidos registrados en Caja
+            Sin cuentas activas en Punto de Venta
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Cuando un cliente o mozo confirme un pedido aparecerá aquí con su detalle y total.
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Los pedidos de Salón y Delivery aparecerán aquí para detallar su consumo y cobrar.
           </p>
+          {onLoadSampleOrders && (
+            <button
+              type="button"
+              onClick={onLoadSampleOrders}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 rounded-md hover:bg-slate-800"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Cargar pedidos de ejemplo
+            </button>
+          )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Pedido</th>
-                  <th className="px-4 py-3 font-medium">Modalidad</th>
-                  <th className="px-4 py-3 font-medium">Cliente / Entrega</th>
-                  <th className="px-4 py-3 font-medium">Detalle</th>
-                  <th className="px-4 py-3 font-medium text-right">Total</th>
-                  <th className="px-4 py-3 font-medium">Estado</th>
-                  <th className="px-4 py-3 font-medium text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {orders.map((order) => {
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Columna Izquierda: Lista de Pedidos / Cuentas */}
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Cuentas y Pedidos POS
+                </h2>
+                <div className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                  {(['todos', 'pendiente', 'cobrado'] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setFilterMode(tab)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                        filterMode === tab
+                          ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {tab === 'todos' ? 'Todos' : tab === 'pendiente' ? 'Por cobrar' : 'Cobrados'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar por #pedido, mesa o cliente..."
+                  className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md"
+                />
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 max-h-[540px] overflow-y-auto">
+              {filteredOrders.length === 0 ? (
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No hay pedidos que coincidan con el filtro.
+                </div>
+              ) : (
+                filteredOrders.map((order) => {
+                  const selected = activeOrder?.id === order.id;
                   const paid = order.estadoCaja === 'cobrado';
+                  const itemCount = order.items.reduce((acc, it) => acc + it.cantidad, 0);
+
                   return (
-                    <tr key={order.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 align-top">
-                      <td className="px-4 py-3.5 font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
-                        #{order.numero_pedido}
-                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                          {new Date(order.created_at).toLocaleTimeString()}
+                    <button
+                      key={order.id}
+                      type="button"
+                      onClick={() => setSelectedOrderId(order.id)}
+                      className={`w-full text-left px-4 py-3.5 transition-colors flex items-center justify-between gap-3 ${
+                        selected
+                          ? 'bg-slate-100 dark:bg-slate-800/90'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                            #{order.numero_pedido}
+                          </span>
+                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            {order.tipo === 'delivery' ? 'DELIVERY' : `MESA ${order.mesa_numero}`}
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            · {itemCount} ítems · {new Date(order.created_at).toLocaleTimeString()}
+                          </span>
                         </div>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        {order.tipo === 'delivery' ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-800 dark:text-amber-400">
-                            <Truck className="w-3.5 h-3.5" />
-                            DELIVERY
-                          </span>
-                        ) : (
-                          <span className="font-semibold text-slate-900 dark:text-slate-100">
-                            MESA {order.mesa_numero || '1'}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300 min-w-[220px]">
-                        {order.tipo === 'delivery' ? (
-                          <div className="space-y-0.5">
-                            <p className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1">
-                              <User className="w-3 h-3 text-slate-500" />
-                              {order.datos_entrega.nombre || 'Sin nombre'}
-                            </p>
-                            <p className="flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-slate-500" />
-                              {order.datos_entrega.telefono || 'Sin teléfono'}
-                            </p>
-                            <p className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-                              <span>{order.datos_entrega.direccion || 'Sin dirección'}</span>
-                            </p>
-                            <p className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-                              <CreditCard className="w-3 h-3 text-slate-500" />
-                              {order.datos_entrega.metodo_pago}
-                            </p>
-                          </div>
-                        ) : (
-                          <span className="text-slate-500 dark:text-slate-400">
-                            Consumo en salón · Mesa {order.mesa_numero}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300 min-w-[180px]">
-                        <ul className="space-y-0.5">
-                          {order.items.map((it) => (
-                            <li key={it.id}>
-                              <span className="font-mono tabular-nums">{it.cantidad}x</span> {it.nombre}
-                            </li>
-                          ))}
-                        </ul>
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
-                        S/ {order.total.toFixed(2)}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div
-                          className={
+                        <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
+                          {order.tipo === 'delivery'
+                            ? `${order.datos_entrega.nombre || 'Cliente'} — ${order.datos_entrega.direccion}`
+                            : order.items.map((i) => `${i.cantidad}x ${i.nombre}`).join(', ')}
+                        </p>
+                      </div>
+
+                      <div className="text-right shrink-0 space-y-0.5">
+                        <p className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                          S/ {order.total.toFixed(2)}
+                        </p>
+                        <p
+                          className={`text-[11px] font-semibold ${
                             paid
-                              ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                              : 'text-amber-700 dark:text-amber-400 font-semibold'
-                          }
-                        >
-                          {paid ? 'Cobrado' : 'Pendiente cobro'}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                          {order.impreso ? 'Ticket impreso' : 'En cola impresión'}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => onToggleCajaPaid(order.id)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
-                            paid
-                              ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                              : 'bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 border-slate-900 dark:border-[#C89B54] hover:bg-slate-800'
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-amber-700 dark:text-amber-400'
                           }`}
                         >
-                          {paid ? 'Marcar pendiente' : 'Registrar cobro'}
-                        </button>
-                      </td>
-                    </tr>
+                          {paid ? `Cobrado · ${order.metodoPagoCobro || 'Pagado'}` : 'Pendiente cobro'}
+                        </p>
+                      </div>
+                    </button>
                   );
-                })}
-              </tbody>
-            </table>
+                })
+              )}
+            </div>
           </div>
+
+          {/* Columna Derecha: Terminal POS — Detalle de Consumo y Cobro */}
+          {activeOrder && (
+            <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Terminal de Cobro POS
+                  </p>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                    Pedido #{activeOrder.numero_pedido} ·{' '}
+                    {activeOrder.tipo === 'delivery'
+                      ? 'Delivery'
+                      : `Mesa ${activeOrder.mesa_numero}`}
+                  </h3>
+                </div>
+                <span
+                  className={`text-xs font-semibold ${
+                    activeOrder.estadoCaja === 'cobrado'
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  {activeOrder.estadoCaja === 'cobrado' ? 'Cobrado' : 'Por cobrar'}
+                </span>
+              </div>
+
+              <div className="p-5 space-y-5">
+                {/* Datos delivery si aplica */}
+                {activeOrder.tipo === 'delivery' && (
+                  <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-md text-xs space-y-1 text-slate-700 dark:text-slate-300">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                      <Truck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                      {activeOrder.datos_entrega.nombre || 'Cliente Delivery'}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Phone className="w-3 h-3 text-slate-400" />
+                      {activeOrder.datos_entrega.telefono}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                      <span>{activeOrder.datos_entrega.direccion}</span>
+                    </p>
+                  </div>
+                )}
+
+                {/* Detalle completo del consumo */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span>Detalle del consumo</span>
+                    <span className="tabular-nums">{activeOrder.items.length} líneas</span>
+                  </div>
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
+                    {activeOrder.items.map((item) => (
+                      <div key={item.id} className="px-3 py-2.5 flex items-start justify-between gap-3 text-xs">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="font-mono tabular-nums mr-1.5">{item.cantidad}x</span>
+                            {item.nombre}
+                          </p>
+                          {item.opciones.length > 0 && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {item.opciones.map((o) => o.valor).join(' · ')}
+                            </p>
+                          )}
+                          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                            P.U. S/ {item.precioUnitario.toFixed(2)}
+                          </p>
+                        </div>
+                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
+                          S/ {(item.cantidad * item.precioUnitario).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Total a pagar */}
+                <div className="flex items-center justify-between py-3 border-y border-slate-200 dark:border-slate-800">
+                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Total cuenta
+                  </span>
+                  <span className="font-mono text-2xl font-bold text-slate-900 dark:text-[#D4A85E] tabular-nums">
+                    S/ {activeOrder.total.toFixed(2)}
+                  </span>
+                </div>
+
+                {activeOrder.estadoCaja !== 'cobrado' ? (
+                  <div className="space-y-4">
+                    {/* Selector de Metodo de Pago */}
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Método de pago
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {PAYMENT_METHODS.map((pm) => {
+                          const Icon = pm.icon;
+                          const active = paymentMethod === pm.id;
+                          return (
+                            <button
+                              key={pm.id}
+                              type="button"
+                              onClick={() => {
+                                setPaymentMethod(pm.id);
+                                setCheckoutMsg(null);
+                              }}
+                              className={`min-h-[42px] px-3 py-2 text-xs font-semibold rounded-md border inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                                active
+                                  ? 'bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 border-slate-900 dark:border-[#C89B54]'
+                                  : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                              }`}
+                            >
+                              <Icon className="w-3.5 h-3.5 shrink-0" />
+                              {pm.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Calculadora de Efectivo y Vuelto */}
+                    {isCash && (
+                      <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            Efectivo recibido (S/)
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setCashReceivedStr(String(activeOrder.total))}
+                              className="px-2 py-1 text-[11px] font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              Exacto
+                            </button>
+                            {[50, 100, 200].map((bill) => (
+                              <button
+                                key={bill}
+                                type="button"
+                                onClick={() => setCashReceivedStr(String(bill))}
+                                className="px-2 py-1 text-[11px] font-mono font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-100 dark:hover:bg-slate-800 tabular-nums"
+                              >
+                                {bill}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.50"
+                          value={cashReceivedStr}
+                          onChange={(e) => {
+                            setCashReceivedStr(e.target.value);
+                            setCheckoutMsg(null);
+                          }}
+                          className="w-full px-3 py-2 text-base font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md tabular-nums"
+                        />
+
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-600 dark:text-slate-400">
+                            {faltante > 0 ? 'Falta por pagar:' : 'Vuelto a entregar:'}
+                          </span>
+                          <span
+                            className={`font-mono text-base font-bold tabular-nums ${
+                              faltante > 0
+                                ? 'text-red-600 dark:text-red-400'
+                                : 'text-emerald-700 dark:text-emerald-400'
+                            }`}
+                          >
+                            S/ {(faltante > 0 ? faltante : vuelto).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {checkoutMsg && (
+                      <p className="text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-md px-3 py-2">
+                        {checkoutMsg}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleConfirmCobro}
+                      className="w-full min-h-[46px] py-2.5 px-4 text-xs font-bold uppercase tracking-wider bg-emerald-700 hover:bg-emerald-800 text-white rounded-md transition-colors inline-flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Cobrar S/ {activeOrder.total.toFixed(2)}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-md text-xs space-y-1.5 text-emerald-900 dark:text-emerald-200">
+                      <p className="font-semibold flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                        Cuenta cobrada · {activeOrder.metodoPagoCobro || 'Pagado'}
+                      </p>
+                      {activeOrder.metodoPagoCobro === 'Efectivo' &&
+                        activeOrder.montoRecibido !== undefined && (
+                          <p className="font-mono tabular-nums">
+                            Recibido: S/ {activeOrder.montoRecibido.toFixed(2)} · Vuelto: S/{' '}
+                            {(activeOrder.vuelto || 0).toFixed(2)}
+                          </p>
+                        )}
+                      {activeOrder.cobradoEn && (
+                        <p className="text-[11px] opacity-80 tabular-nums">
+                          Hora de cobro: {new Date(activeOrder.cobradoEn).toLocaleTimeString()}
+                        </p>
+                      )}
+                    </div>
+
+                    {checkoutMsg && (
+                      <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        {checkoutMsg}
+                      </p>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onReprintTicket(activeOrder.id)}
+                        className="min-h-[40px] px-3 py-2 text-xs font-medium bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 rounded-md hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        Imprimir boleta
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onReopenOrder(activeOrder.id)}
+                        className="min-h-[40px] px-3 py-2 text-xs font-medium bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        Reabrir cuenta
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
