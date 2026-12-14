@@ -43,10 +43,10 @@ const BACKDROP_IMG = '/src/assets/images/cantina_entrance_backdrop_1797276196900
 const SALON_AVATAR_IMG = '/assets/aistudio/WhatsApp_Image_2026-12-12_at_10.59.55_AM_f3ad85bd.jpeg';
 const DELIVERY_AVATAR_IMG = '/src/assets/images/avatar_delivery_helmet_1797276196972.jpg';
 
-const MESAS_SALON: SalonTableInfo[] = Array.from({ length: 16 }, (_, idx) => {
+const MESAS_SALON: SalonTableInfo[] = Array.from({ length: 12 }, (_, idx) => {
   const num = idx + 1;
   const zona: SalonZona =
-    idx < 6 ? 'Salón Principal' : idx < 12 ? 'Zona Cantina' : 'Terraza';
+    idx < 5 ? 'Salón Principal' : idx < 9 ? 'Zona Cantina' : 'Terraza';
   const capacidad: 4 | 6 = idx % 3 === 0 ? 6 : 4;
   const ambiente =
     zona === 'Salón Principal'

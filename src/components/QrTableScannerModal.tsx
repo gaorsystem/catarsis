@@ -3,6 +3,7 @@ import jsQR from 'jsqr';
 import { Camera, CheckCircle2, KeyRound, QrCode, ShieldCheck, X } from 'lucide-react';
 import {
   getTableQrToken,
+  getTableShortCode,
   parseAndVerifyQrPayload,
   verifyTableShortCode,
 } from '../utils/tableSecurity';
@@ -282,59 +283,82 @@ export const QrTableScannerModal: React.FC<QrTableScannerModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleManualSubmit} className="space-y-3.5">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7] mb-1">
-                  Número de Mesa
-                </label>
-                <select
-                  value={manualMesa}
-                  onChange={(e) => {
-                    setManualMesa(e.target.value);
-                    setManualError(null);
-                  }}
-                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-white"
-                >
-                  {Array.from({ length: 16 }, (_, idx) => (
-                    <option key={idx + 1} value={String(idx + 1)}>
-                      Mesa {idx + 1}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7] mb-1">
-                  Código de Mesa (4 dígitos)
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={manualCode}
-                  onChange={(e) => {
-                    setManualCode(e.target.value.replace(/\D/g, '').slice(0, 4));
-                    setManualError(null);
-                  }}
-                  placeholder="Ej. 4821"
-                  className="w-full px-3 py-2.5 text-sm font-mono tracking-widest rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-[#FFE81F]"
-                  autoFocus
-                />
-              </div>
-            </div>
+            {(() => {
+              const currentExpectedCode = getTableShortCode(manualMesa, venueSeed);
+              return (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7] mb-1">
+                        Número de Mesa
+                      </label>
+                      <select
+                        value={manualMesa}
+                        onChange={(e) => {
+                          setManualMesa(e.target.value);
+                          setManualError(null);
+                        }}
+                        className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-white"
+                      >
+                        {Array.from({ length: 12 }, (_, idx) => (
+                          <option key={idx + 1} value={String(idx + 1)}>
+                            Mesa {idx + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[11px] font-semibold text-[#4A5568] dark:text-[#A9B4C7]">
+                          Código PIN (4 dígitos)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualCode(currentExpectedCode);
+                            setManualError(null);
+                          }}
+                          className="text-[10px] font-mono font-semibold text-[#0284C7] dark:text-[#4BD5EE] hover:underline"
+                        >
+                          Usar {currentExpectedCode}
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={manualCode}
+                        onChange={(e) => {
+                          setManualCode(e.target.value.replace(/\D/g, '').slice(0, 4));
+                          setManualError(null);
+                        }}
+                        placeholder={currentExpectedCode}
+                        className="w-full px-3 py-2.5 text-sm font-mono tracking-widest rounded-lg border border-[#090C15]/20 dark:border-white/15 bg-white dark:bg-[#04050A] text-[#090C15] dark:text-[#FFE81F]"
+                        autoFocus
+                      />
+                    </div>
+                  </div>
 
-            {manualError && (
-              <p className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-3 py-2 rounded-lg">
-                {manualError}
-              </p>
-            )}
+                  {manualError && (
+                    <p className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-3 py-2 rounded-lg">
+                      {manualError}
+                    </p>
+                  )}
 
-            <div className="flex items-start gap-2 text-[11px] text-[#4A5568] dark:text-[#A9B4C7] bg-[#F4F6FA] dark:bg-[#04050A] p-3 rounded-xl border border-[#090C15]/10 dark:border-white/10">
-              <ShieldCheck className="w-4 h-4 text-[#0284C7] dark:text-[#4BD5EE] shrink-0 mt-0.5" />
-              <span>
-                El código está impreso debajo del QR de la mesa y también lo gestiona el mozo en{' '}
-                <strong>Panel Root · QR y Seguridad</strong>.
-              </span>
-            </div>
+                  <div className="flex items-start gap-2 text-[11px] text-[#4A5568] dark:text-[#A9B4C7] bg-[#F4F6FA] dark:bg-[#04050A] p-3 rounded-xl border border-[#090C15]/10 dark:border-white/10">
+                    <ShieldCheck className="w-4 h-4 text-[#0284C7] dark:text-[#4BD5EE] shrink-0 mt-0.5" />
+                    <span>
+                      PIN impreso para la <strong>Mesa {manualMesa}</strong>:{' '}
+                      <strong className="font-mono text-xs text-[#090C15] dark:text-[#FFE81F]">
+                        {currentExpectedCode}
+                      </strong>
+                      . También puedes consultarlo o rotarlo en{' '}
+                      <strong>Panel Root → QR y Seguridad</strong>.
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
 
             <button
               type="submit"

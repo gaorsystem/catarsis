@@ -29,6 +29,8 @@ function generateRandomSeed(): string {
   return out;
 }
 
+export const DEFAULT_VENUE_SEED = 'CATARSIS2026';
+
 export function loadSalonSecurityConfig(): SalonSecurityConfig {
   try {
     const raw = localStorage.getItem(STORAGE_SECURITY_KEY);
@@ -54,7 +56,7 @@ export function loadSalonSecurityConfig(): SalonSecurityConfig {
 
   const initial: SalonSecurityConfig = {
     requireTableVerification: true,
-    venueSeed: generateRandomSeed(),
+    venueSeed: DEFAULT_VENUE_SEED,
     cooldownSeconds: 15,
   };
   saveSalonSecurityConfig(initial);
@@ -159,7 +161,7 @@ export function parseAndVerifyQrPayload(
   }
 
   const mesaInt = Number(mesa);
-  if (mesaInt < 1 || mesaInt > 16) {
+  if (mesaInt < 1 || mesaInt > 12) {
     return { valid: false, reason: `La Mesa ${mesa} no existe en el salón.` };
   }
 

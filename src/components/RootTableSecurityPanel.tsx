@@ -13,7 +13,7 @@ interface RootTableSecurityPanelProps {
   onRotateSeed: () => void;
 }
 
-const TABLES = Array.from({ length: 16 }, (_, idx) => String(idx + 1));
+const TABLES = Array.from({ length: 12 }, (_, idx) => String(idx + 1));
 
 export const RootTableSecurityPanel: React.FC<RootTableSecurityPanelProps> = ({
   config,
@@ -95,7 +95,7 @@ export const RootTableSecurityPanel: React.FC<RootTableSecurityPanelProps> = ({
             <button
               type="button"
               onClick={onRotateSeed}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-[#C89B54] text-white dark:text-slate-950 hover:opacity-90"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] hover:opacity-90"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Rotar QRs y Códigos
@@ -153,14 +153,14 @@ export const RootTableSecurityPanel: React.FC<RootTableSecurityPanelProps> = ({
         </div>
       </div>
 
-      {/* Cuadricula de QRs para las 16 mesas */}
+      {/* Cuadricula de QRs para las 12 mesas */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {TABLES.map((mesa) => {
           const code = getTableShortCode(mesa, config.venueSeed);
           const zona =
-            Number(mesa) <= 6
+            Number(mesa) <= 5
               ? 'Salón Principal'
-              : Number(mesa) <= 12
+              : Number(mesa) <= 9
                 ? 'Zona Cantina'
                 : 'Terraza';
 
@@ -190,7 +190,7 @@ export const RootTableSecurityPanel: React.FC<RootTableSecurityPanelProps> = ({
                 <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Código de Mesa
                 </p>
-                <p className="font-mono text-base font-bold tracking-[0.2em] text-slate-900 dark:text-[#D4A85E]">
+                <p className="font-mono text-base font-bold tracking-[0.2em] text-[#090C15] dark:text-[#FFE81F]">
                   {code}
                 </p>
               </div>

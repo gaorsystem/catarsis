@@ -198,9 +198,9 @@ interface MesaMeta {
   capacidad: 4 | 6;
 }
 
-const SALON_MESAS: MesaMeta[] = Array.from({ length: 16 }, (_, idx) => ({
+const SALON_MESAS: MesaMeta[] = Array.from({ length: 12 }, (_, idx) => ({
   numero: String(idx + 1),
-  zona: idx < 6 ? 'Salón Principal' : idx < 12 ? 'Zona Cantina' : 'Terraza',
+  zona: idx < 5 ? 'Salón Principal' : idx < 9 ? 'Zona Cantina' : 'Terraza',
   capacidad: idx % 3 === 0 ? 6 : 4,
 }));
 

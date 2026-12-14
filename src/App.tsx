@@ -1334,7 +1334,7 @@ export default function App() {
                       onChange={(e) => setMesaNumero(e.target.value)}
                       className="min-h-[40px] px-3 py-1.5 bg-white dark:bg-[#04050A] border border-[#090C15]/20 dark:border-white/15 rounded-md text-base sm:text-sm font-medium"
                     >
-                      {Array.from({ length: 16 }, (_, idx) => String(idx + 1)).map((n) => (
+                      {Array.from({ length: 12 }, (_, idx) => String(idx + 1)).map((n) => (
                         <option key={n} value={n}>
                           Mesa {n}
                         </option>
