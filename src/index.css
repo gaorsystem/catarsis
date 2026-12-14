@@ -147,3 +147,31 @@
     animation: none;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #thermal-ticket-80mm-print-root,
+  #thermal-ticket-80mm-print-root * {
+    visibility: visible;
+  }
+  #thermal-ticket-80mm-print-root {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    filter: none !important;
+  }
+}

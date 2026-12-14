@@ -282,6 +282,7 @@ export const RootDashboard: React.FC<RootDashboardProps> = ({
             orders={orders}
             onMarkDelivered={onMarkMozoDelivered}
             onTakeOrderForTable={onTakeOrderForTable}
+            onReprintTicket={onReprintTicket}
           />
         )}
 

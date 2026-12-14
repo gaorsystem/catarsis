@@ -190,6 +190,7 @@ interface MozoPanelProps {
   orders: SimPedido[];
   onMarkDelivered: (orderId: string) => void;
   onTakeOrderForTable: (mesaNumero: string) => void;
+  onReprintTicket?: (orderId: string) => void;
 }
 
 interface MesaMeta {
@@ -271,6 +272,7 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
   orders,
   onMarkDelivered,
   onTakeOrderForTable,
+  onReprintTicket,
 }) => {
   const [zoneFilter, setZoneFilter] = useState<string>('Todas');
   const [statusFilter, setStatusFilter] = useState<'todas' | 'servir' | 'ocupadas' | 'libres'>('todas');
@@ -634,16 +636,29 @@ export const MozoPanel: React.FC<MozoPanelProps> = ({
                             </p>
                           )}
 
-                          {!isServed && (
-                            <button
-                              type="button"
-                              onClick={() => onMarkDelivered(ord.id)}
-                              className="w-full min-h-[40px] mt-1 py-2 px-3 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
-                            >
-                              <CheckCircle2 className="w-4 h-4" />
-                              Marcar servido en mesa
-                            </button>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            {!isServed && (
+                              <button
+                                type="button"
+                                onClick={() => onMarkDelivered(ord.id)}
+                                className="flex-1 min-h-[40px] py-2 px-3 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
+                              >
+                                <CheckCircle2 className="w-4 h-4" />
+                                Marcar servido en mesa
+                              </button>
+                            )}
+                            {onReprintTicket && (
+                              <button
+                                type="button"
+                                onClick={() => onReprintTicket(ord.id)}
+                                className="min-h-[40px] py-2 px-3 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
+                                title="Ver / Reimprimir ticket térmico 80 mm"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                                Ticket 80mm
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );

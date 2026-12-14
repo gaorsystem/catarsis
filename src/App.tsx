@@ -14,10 +14,12 @@ import {
 } from 'lucide-react';
 import { EntranceGate, GalacticHelmetIcon } from './components/EntranceGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { OrderReviewWarningModal } from './components/OrderReviewWarningModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RootDashboard, RootLogEntry } from './components/RootDashboard';
 import { RootLoginModal } from './components/RootLoginModal';
 import { DEFAULT_INTRO_PHOTO } from './components/StarWarsIntro';
+import { ThermalKitchenTicketModal } from './components/ThermalKitchenTicketModal';
 import {
   createSampleDemoOrders,
   DEFAULT_STAFF_PROFILES,
@@ -199,6 +201,8 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [successOrder, setSuccessOrder] = useState<SimPedido | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [reviewWarningOpen, setReviewWarningOpen] = useState(false);
+  const [thermalTicketOrder, setThermalTicketOrder] = useState<SimPedido | null>(null);
 
   // Pedidos compartidos entre Cliente -> Cocina -> Mozo -> Caja -> Agente Impresion
   const [orderSeq, setOrderSeq] = useState<number>(() => {
@@ -487,6 +491,40 @@ export default function App() {
     setCartItems((prev) => prev.filter((it) => it.id !== id));
   };
 
+  const handleInitiateOrderReview = () => {
+    if (cartItems.length === 0) {
+      setCheckoutError('Agrega al menos un plato o trago antes de confirmar.');
+      return;
+    }
+
+    // Antispam: evita duplicados o rafagas de pedidos falsos desde un mismo movil (el personal staff no tiene cooldown)
+    if (!activeProfile) {
+      const cooldown = checkOrderSubmissionCooldown(securityConfig.cooldownSeconds);
+      if (!cooldown.allowed) {
+        setCheckoutError(
+          `Por seguridad antispam, espera ${cooldown.waitSeconds}s antes de enviar otro pedido.`
+        );
+        return;
+      }
+    }
+
+    if (servicioTipo === 'delivery') {
+      if (!datosEntrega.nombre.trim() || !datosEntrega.telefono.trim() || !datosEntrega.direccion.trim()) {
+        setCheckoutError('Para Delivery es obligatorio ingresar tu nombre, teléfono y dirección de entrega.');
+        return;
+      }
+    }
+
+    const { items: verifiedItems } = sanitizeAndRecalculateOrderItems(cartItems);
+    if (verifiedItems.length === 0) {
+      setCheckoutError('Los ítems del pedido no son válidos.');
+      return;
+    }
+
+    setCheckoutError(null);
+    setReviewWarningOpen(true);
+  };
+
   const handleConfirmCustomerOrder = () => {
     if (cartItems.length === 0) {
       setCheckoutError('Agrega al menos un plato o trago antes de confirmar.');
@@ -577,7 +615,9 @@ export default function App() {
       }
     }
 
+    setReviewWarningOpen(false);
     setCartOpen(false);
+    setThermalTicketOrder(pedido);
     setSuccessOrder(pedido);
     setCartItems([]);
     setObservacionesPedido('');
@@ -629,6 +669,7 @@ export default function App() {
     );
     appendRootLog('ok', `[Reimpresión 80mm] Pedido #${target.numero_pedido} enviado a impresora térmica.`);
     showToast(`Ticket #${target.numero_pedido} enviado a impresora térmica 80mm.`);
+    setThermalTicketOrder(target);
   };
 
   const handleMarkMozoDelivered = (orderId: string) => {
@@ -734,6 +775,13 @@ export default function App() {
             setActiveProfile(null);
             setShowStaffDashboard(false);
           }}
+        />
+        <ThermalKitchenTicketModal
+          order={thermalTicketOrder}
+          onClose={() => setThermalTicketOrder(null)}
+          localNombre={localNombre}
+          venueSeed={securityConfig.venueSeed}
+          isStaff={true}
         />
         <OfflineIndicator />
       </>
@@ -1478,75 +1526,49 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={handleConfirmCustomerOrder}
-                className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity"
+                onClick={handleInitiateOrderReview}
+                className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-2"
               >
-                Confirmar Pedido
+                Revisar y Confirmar Pedido
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal de EXITO al confirmar pedido */}
-      {successOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
-          <div className="w-full max-w-md bg-white dark:bg-[#0E1320] text-[#090C15] dark:text-[#F8F5EE] rounded-2xl border border-[#090C15]/15 dark:border-[#4BD5EE]/30 shadow-2xl p-7 text-center space-y-5">
-            <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-[#4BD5EE]/15 text-emerald-700 dark:text-[#4BD5EE] flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
+      {/* Modal de Advertencia y Conformidad Obligatoria antes de enviar */}
+      <OrderReviewWarningModal
+        open={reviewWarningOpen}
+        onClose={() => setReviewWarningOpen(false)}
+        onConfirm={handleConfirmCustomerOrder}
+        items={cartItems}
+        servicioTipo={servicioTipo}
+        mesaNumero={mesaNumero}
+        datosEntrega={datosEntrega}
+        observaciones={observacionesPedido}
+        total={cartSubtotal}
+      />
 
-            <div className="space-y-1.5">
-              <p className="text-xs uppercase tracking-[0.2em] text-emerald-800 dark:text-[#4BD5EE] font-semibold">
-                ¡Pedido Enviado con Éxito!
-              </p>
-              <h2 className="font-display text-3xl font-semibold tabular-nums text-[#090C15] dark:text-[#FFE81F]">
-                Pedido #{successOrder.numero_pedido}
-              </h2>
-              <p className="text-sm text-[#4A5568] dark:text-[#A9B4C7]">
-                {successOrder.tipo === 'delivery'
-                  ? `Tu orden de Delivery para ${successOrder.datos_entrega.nombre} fue enviada a Cocina y Caja.`
-                  : `Tu pedido para Mesa ${successOrder.mesa_numero} ya fue enviado a Cocina, Barra y Caja.`}
-              </p>
-            </div>
-
-            <div className="bg-[#EAEFF7] dark:bg-[#04050A] rounded-xl p-4 text-left text-xs space-y-1.5">
-              <div className="flex justify-between font-semibold">
-                <span>{successOrder.tipo === 'delivery' ? 'DELIVERY' : `MESA ${successOrder.mesa_numero}`}</span>
-                <span className="tabular-nums text-[#9A7400] dark:text-[#FFE81F]">
-                  S/ {successOrder.total.toFixed(2)}
-                </span>
-              </div>
-              {successOrder.tipo === 'delivery' && (
-                <p className="text-[#4A5568] dark:text-[#A9B4C7]">
-                  {successOrder.datos_entrega.direccion} · {successOrder.datos_entrega.telefono}
-                </p>
-              )}
-              <p className="text-[#4A5568] dark:text-[#A9B4C7]">{successOrder.items.length} ítem(s) en preparación</p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setSuccessOrder(null)}
-                className="flex-1 py-2.5 px-4 text-xs font-semibold bg-[#090C15] dark:bg-[#FFE81F] text-[#FFE81F] dark:text-[#04050A] rounded-md hover:opacity-95"
-              >
-                Seguir en la Carta
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSuccessOrder(null);
-                  setHasSelectedMode(false);
-                }}
-                className="flex-1 py-2.5 px-4 text-xs font-medium border border-[#090C15]/20 dark:border-white/15 rounded-md hover:bg-[#EAEFF7] dark:hover:bg-white/10"
-              >
-                Volver al Inicio
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Ticket Fisico Termico de Cocina en Formato 80 mm */}
+      <ThermalKitchenTicketModal
+        order={thermalTicketOrder}
+        onClose={() => {
+          setThermalTicketOrder(null);
+          setSuccessOrder(null);
+        }}
+        localNombre={localNombre}
+        venueSeed={securityConfig.venueSeed}
+        onReturnToSalon={() => {
+          setThermalTicketOrder(null);
+          setSuccessOrder(null);
+          if (activeProfile) {
+            setShowStaffDashboard(true);
+          } else {
+            setHasSelectedMode(false);
+          }
+        }}
+        isStaff={Boolean(activeProfile)}
+      />
 
       {/* Barra de navegacion movil (Thumb Zone <= 52px + safe area) */}
       <nav
